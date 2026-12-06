@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day QA Learning Plan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;0,900;1,300&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #21262d;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --w1: #58a6ff;
+  --w2: #3fb950;
+  --w3: #d2a8ff;
+  --w4: #ffa657;
+  --accent: #f78166;
+  --done: #238636;
+  --done-bg: #0d2818;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+}
+
+/* Starfield bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at 20% 50%, rgba(88,166,255,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(63,185,80,0.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.app {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 16px 60px;
+  position: relative;
+}
+
+/* ── Header ── */
+.hero {
+  text-align: center;
+  padding: 48px 20px 40px;
+  margin-bottom: 36px;
+  position: relative;
+}
+
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--w1);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: var(--w1);
+  opacity: 0.4;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(36px, 7vw, 64px);
+  font-weight: 900;
+  line-height: 1.05;
+  margin-bottom: 16px;
+  letter-spacing: -2px;
+}
+
+h1 em {
+  font-style: italic;
+  color: var(--w2);
+}
+
+.hero-sub {
+  color: var(--muted);
+  font-size: 15px;
+  max-width: 500px;
+  margin: 0 auto 28px;
+  line-height: 1.6;
+}
+
+/* Progress overview */
+.overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 36px;
+}
+
+@media (max-width: 640px) { .overview { grid-template-columns: repeat(2,1fr); } }
+
+.overview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+}
+
+.overview-num {
+  font-family: 'Fraunces', serif;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.overview-label {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Week sections */
+.week-block {
+  margin-bottom: 32px;
+}
+
+.week-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.week-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 100px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+.week-title {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.week-desc {
+  font-size: 13px;
+  color: var(--muted);
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+}
+
+/* Week color themes */
+.w1 .week-pill { color: var(--w1); border-color: var(--w1); }
+.w1 .week-title { color: var(--w1); }
+.w2 .week-pill { color: var(--w2); border-color: var(--w2); }
+.w2 .week-title { color: var(--w2); }
+.w3 .week-pill { color: var(--w3); border-color: var(--w3); }
+.w3 .week-title { color: var(--w3); }
+.w4 .week-pill { color: var(--w4); border-color: var(--w4); }
+.w4 .week-title { color: var(--w4); }
+
+/* Day cards grid */
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+
+.day-card:hover {
+  border-color: var(--muted);
+  transform: translateY(-2px);
+}
+
+.day-card.completed {
+  border-color: var(--done);
+  background: var(--done-bg);
+}
+
+.day-card-top {
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.day-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.day-title {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  flex: 1;
+}
+
+.check-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  font-size: 12px;
+  color: transparent;
+}
+
+.day-card.completed .check-btn {
+  background: var(--done);
+  border-color: var(--done);
+  color: white;
+}
+
+.day-tags {
+  padding: 0 16px 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 10px;
+  font-family: 'DM Mono', monospace;
+  padding: 2px 8px;
+  border-radius: 100px;
+  border: 1px solid;
+}
+
+.tag-manual { color: var(--w1); border-color: rgba(88,166,255,0.3); background: rgba(88,166,255,0.08); }
+.tag-auto { color: var(--w3); border-color: rgba(210,168,255,0.3); background: rgba(210,168,255,0.08); }
+.tag-api { color: var(--w4); border-color: rgba(255,166,87,0.3); background: rgba(255,166,87,0.08); }
+.tag-interview { color: var(--accent); border-color: rgba(247,129,102,0.3); background: rgba(247,129,102,0.08); }
+.tag-playwright { color: var(--w2); border-color: rgba(63,185,80,0.3); background: rgba(63,185,80,0.08); }
+
+/* Expandable prompt */
+.day-prompt {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.day-card.expanded .day-prompt {
+  max-height: 600px;
+}
+
+.prompt-inner {
+  border-top: 1px solid var(--border);
+  padding: 14px 16px;
+}
+
+.prompt-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.prompt-box {
+  background: #010409;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #a5d6ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.copy-btn {
+  margin-top: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+
+.copy-btn:hover { background: var(--border); }
+.copy-btn.copied { background: var(--done); border-color: var(--done); color: white; }
+
+.day-site {
+  padding: 0 16px 12px;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+.day-site a {
+  color: var(--w1);
+  text-decoration: none;
+}
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-label {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: 'DM Mono', monospace;
+}
+
+.filter-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 5px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+
+.filter-btn.active, .filter-btn:hover {
+  border-color: var(--w1);
+  color: var(--w1);
+  background: rgba(88,166,255,0.08);
+}
+
+/* Progress bar */
+.master-progress {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+}
+
+.mp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.mp-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.mp-pct {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--w2);
+}
+
+.mp-bar-bg {
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 100px;
+  overflow: hidden;
+}
+
+.mp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--w1), var(--w2));
+  border-radius: 100px;
+  transition: width 0.5s ease;
+}
+
+/* Notification */
+.notif {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: var(--done);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  z-index: 999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s;
+  font-family: 'DM Mono', monospace;
+}
+
+.notif.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">QA Career Roadmap</div>
+    <h1>30-Day Plan to<br><em>Land Your QA Job</em></h1>
+    <p class="hero-sub">Daily tasks + ready-to-use ChatGPT & Copilot prompts. Click any day to get your prompt.</p>
+  </div>
+
+  <!-- Overview stats -->
+  <div class="overview">
+    <div class="overview-card">
+      <div class="overview-num" id="doneCount" style="color:var(--w2)">0</div>
+      <div class="overview-label">Days Done</div>
+    </div>
+    <div class="overview-card">
+      <div class="overview-num" style="color:var(--w1)">30</div>
+      <div class="overview-label">Total Days</div>
+    </div>
+    <div class="overview-card">
+      <div class="overview-num" id="streakCount" style="color:var(--w4)">0</div>
+      <div class="overview-label">Day Streak</div>
+    </div>
+    <div class="overview-card">
+      <div class="overview-num" id="pctCount" style="color:var(--w3)">0%</div>
+      <div class="overview-label">Complete</div>
+    </div>
+  </div>
+
+  <!-- Master progress bar -->
+  <div class="master-progress">
+    <div class="mp-top">
+      <div class="mp-title">Overall Progress</div>
+      <div class="mp-pct" id="mpPct">0%</div>
+    </div>
+    <div class="mp-bar-bg">
+      <div class="mp-bar-fill" id="mpFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-bar">
+    <span class="filter-label">Filter:</span>
+    <button class="filter-btn active" onclick="filterDays('all', this)">All Days</button>
+    <button class="filter-btn" onclick="filterDays('manual', this)">Manual Testing</button>
+    <button class="filter-btn" onclick="filterDays('playwright', this)">Playwright</button>
+    <button class="filter-btn" onclick="filterDays('api', this)">API Testing</button>
+    <button class="filter-btn" onclick="filterDays('interview', this)">Interview Prep</button>
+    <button class="filter-btn" onclick="filterDays('pending', this)">⏳ Not Done</button>
+  </div>
+
+  <!-- Days will be rendered here -->
+  <div id="plansContainer"></div>
+
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const plan = [
+  // ── WEEK 1: Manual Testing Foundations ──
+  {
+    week: 1, day: 1,
+    title: "What is Software Testing?",
+    tags: ["manual"],
+    site: "https://www.guru99.com/software-testing.html",
+    task: "Read about what software testing is and why companies need it.",
+    prompt: `I am completely new to software testing. Explain to me:
+1. What is software testing in simple words?
+2. Why do companies hire testers?
+3. What is the difference between a developer and a tester?
+4. Give me 3 real examples of bugs that caused big problems in real companies.
+5. What does a QA tester do on their FIRST DAY at a new job?
+
+Explain everything like I am a complete beginner.`
+  },
+  {
+    week: 1, day: 2,
+    title: "SDLC & STLC — How Projects Work",
+    tags: ["manual"],
+    site: "https://www.saucedemo.com",
+    task: "Learn how software is built and where testing fits in.",
+    prompt: `Explain SDLC (Software Development Life Cycle) and STLC (Software Testing Life Cycle) to me.
+
+1. Draw a simple text diagram of SDLC stages
+2. Draw a simple text diagram of STLC stages
+3. Where exactly does QA testing happen in SDLC?
+4. What does a QA tester do in EACH phase?
+5. Give a real example using a food delivery app like Swiggy
+
+Make it very simple with examples. I am a beginner.`
+  },
+  {
+    week: 1, day: 3,
+    title: "Types of Testing",
+    tags: ["manual"],
+    site: "https://demoqa.com",
+    task: "Learn the main types of testing you will do at work.",
+    prompt: `Teach me all the important types of software testing I need to know for a QA job.
+
+For EACH type explain:
+- What it means in simple words
+- When do testers do this?
+- Give a real example using saucedemo.com
+
+Types to cover:
+Functional, Non-functional, Regression, Smoke, Sanity,
+Integration, System, UAT, Black box, White box, Retesting
+
+Make it like a cheat sheet I can reference during my job.`
+  },
+  {
+    week: 1, day: 4,
+    title: "How to Write Test Cases",
+    tags: ["manual"],
+    site: "https://www.saucedemo.com",
+    task: "Practice writing your first real test cases.",
+    prompt: `Teach me how to write professional test cases like a real QA tester.
+
+1. Show me the exact format/template companies use
+2. Explain each column: TC ID, Title, Precondition, Steps, Expected, Actual, Status
+3. Write 5 example test cases for the LOGIN page of saucedemo.com
+4. Now give me a task: Ask me to write 3 test cases myself
+5. After I write them, score me and correct my mistakes
+
+Start by teaching, then give me the practice task.
+Wait for my test cases before scoring.`
+  },
+  {
+    week: 1, day: 5,
+    title: "Bug Life Cycle & Reporting",
+    tags: ["manual"],
+    site: "https://www.saucedemo.com",
+    task: "Learn how bugs are tracked from discovery to closure.",
+    prompt: `Teach me the complete Bug Life Cycle used in real companies.
+
+1. Show all bug states with a text diagram: New → Assigned → Open → Fixed → Retest → Closed
+2. Explain what happens at EACH stage and who is responsible
+3. Show me a professional bug report template
+4. Write an example bug report for this bug: "On saucedemo.com, after clicking Add to Cart, the cart count does not update immediately"
+5. What severity and priority should this bug be? Explain why.
+
+Then give me a practice bug to report myself and score my answer.`
+  },
+  {
+    week: 1, day: 6,
+    title: "Agile & Scrum for QA",
+    tags: ["manual"],
+    site: "https://demoqa.com",
+    task: "Learn how QA works in Agile teams — this is used in EVERY company.",
+    prompt: `Explain Agile and Scrum methodology specifically from a QA tester's perspective.
+
+1. What is Agile? What is Scrum? Simple explanation.
+2. What is a Sprint? How long is it usually?
+3. What does a QA tester do in each Scrum ceremony:
+   - Sprint Planning
+   - Daily Standup
+   - Sprint Review
+   - Sprint Retrospective
+4. Show me exactly what a QA tester SAYS in a daily standup (give example dialogue)
+5. What is a "Definition of Done" for QA?
+6. Give me a sample Sprint board with QA tasks on it
+
+Make it feel like a real Agile team I will join.`
+  },
+  {
+    week: 1, day: 7,
+    title: "Week 1 Review & Mock Test",
+    tags: ["manual", "interview"],
+    site: "https://www.saucedemo.com",
+    task: "Test everything you learned this week. Score yourself!",
+    prompt: `Give me a Week 1 QA Knowledge Test. Ask me 10 questions one by one.
+
+Topics to cover:
+- Types of testing
+- Test case writing
+- Bug life cycle  
+- SDLC/STLC
+- Agile/Scrum for QA
+
+Rules:
+- Ask ONE question at a time
+- Wait for my answer
+- After each answer: tell me Score (1-10), what was right, what I missed
+- Keep a running total score
+- At the end give me a Week 1 report card
+
+Start with Question 1 now.`
+  },
+
+  // ── WEEK 2: Hands-on Testing Practice ──
+  {
+    week: 2, day: 8,
+    title: "Manual Testing — Login Page",
+    tags: ["manual"],
+    site: "https://www.saucedemo.com",
+    task: "Do real manual testing on saucedemo.com login page.",
+    prompt: `I am going to do manual testing on the login page of https://www.saucedemo.com
+
+Give me:
+1. A complete test plan for the login page (scope, approach, what to test)
+2. A full test case table with 10 test cases (positive + negative + edge cases)
+3. Tell me which usernames to use: standard_user, locked_out_user, problem_user
+4. After I test, I will report what I found — then you tell me what I missed
+
+Available credentials:
+- standard_user / secret_sauce (valid)
+- locked_out_user / secret_sauce (locked)
+- problem_user / secret_sauce (has visual bugs)
+- wrong_user / wrong_pass (invalid)
+
+Give me the test cases now.`
+  },
+  {
+    week: 2, day: 9,
+    title: "Manual Testing — Shopping Cart",
+    tags: ["manual"],
+    site: "https://www.saucedemo.com",
+    task: "Test the add to cart and checkout flow on saucedemo.",
+    prompt: `I need to test the SHOPPING CART feature on https://www.saucedemo.com
+Login with: standard_user / secret_sauce
+
+Give me:
+1. 8 test cases for the shopping cart (adding items, removing, viewing cart)
+2. 6 test cases for the checkout flow (filling form, completing order)
+3. What boundary values should I test?
+4. What edge cases could cause bugs in a cart?
+5. After I test it, I'll tell you what bugs I found
+
+Give me the full test case table now.`
+  },
+  {
+    week: 2, day: 10,
+    title: "Boundary Value & Equivalence Testing",
+    tags: ["manual"],
+    site: "https://demoqa.com/text-box",
+    task: "Learn the most important manual testing techniques.",
+    prompt: `Teach me Boundary Value Analysis (BVA) and Equivalence Class Partitioning (ECP) with real examples.
+
+1. Explain BVA in simple words with an example
+2. Explain ECP in simple words with an example
+3. Apply both techniques to test this field: "Age field — must accept 18 to 60"
+   - What are the boundary values to test?
+   - What are the equivalence classes?
+4. Now apply to: "Password — must be 8 to 16 characters"
+5. Give me a practice question and score my answer
+
+This is very important for interviews — explain it clearly!`
+  },
+  {
+    week: 2, day: 11,
+    title: "Test Planning & Test Strategy",
+    tags: ["manual"],
+    site: "https://www.saucedemo.com",
+    task: "Learn how to create a test plan like senior QA engineers.",
+    prompt: `Teach me how to write a Test Plan and Test Strategy document.
+
+1. What is the difference between Test Plan and Test Strategy?
+2. What sections does a Test Plan include? Explain each section.
+3. Write a SAMPLE Test Plan for testing saucedemo.com (the whole website)
+   Include: Scope, Objectives, Test Types, Resources, Schedule, Entry/Exit Criteria, Risks
+4. Show me what "Entry Criteria" and "Exit Criteria" means with examples
+5. What does a QA lead check in a test plan before approving it?
+
+Format it like a real company document.`
+  },
+  {
+    week: 2, day: 12,
+    title: "Jira — Bug Tracking in Real Job",
+    tags: ["manual"],
+    site: "https://www.atlassian.com/software/jira",
+    task: "Learn to use Jira exactly like in a real company.",
+    prompt: `Teach me how QA testers use Jira in a real company project.
+
+1. What is Jira and why do companies use it?
+2. Show me the Jira workflow for a bug (with all statuses)
+3. Show me how to write a perfect bug in Jira — with ALL fields explained:
+   Summary, Description, Steps to Reproduce, Expected/Actual, Severity, Priority, 
+   Environment, Assignee, Labels, Sprint, Attachments
+4. Write a complete sample Jira bug for: "Checkout button disabled after adding 3+ items on saucedemo.com"
+5. What is the difference between Severity and Priority? Give 4 examples showing different combinations.
+
+Make it practical — like I am sitting at my computer in a real office.`
+  },
+  {
+    week: 2, day: 13,
+    title: "Regression Testing in Practice",
+    tags: ["manual"],
+    site: "https://www.saucedemo.com",
+    task: "Understand regression testing — the most common daily task for QA.",
+    prompt: `Teach me Regression Testing — what it is and how to do it in a real job.
+
+1. What is Regression Testing? Why is it important?
+2. What is the difference between: Regression, Retesting, Smoke, Sanity testing?
+3. How do you decide WHICH test cases to run in regression? (prioritization)
+4. Create a Regression Test Suite for saucedemo.com with 10 priority test cases
+5. In an Agile sprint, when exactly does QA do regression testing?
+6. What is automated regression vs manual regression?
+
+Give me a practice scenario: developer just fixed a bug in the checkout — which tests do I run?`
+  },
+  {
+    week: 2, day: 14,
+    title: "Week 2 Full Practice Test",
+    tags: ["manual", "interview"],
+    site: "https://www.saucedemo.com",
+    task: "Complete hands-on test — do real manual testing and report findings.",
+    prompt: `Give me a complete Week 2 practical QA assessment.
+
+Scenario: I am a QA tester. A developer just built a new feature:
+"Users can now filter products by price on saucedemo.com"
+
+Give me this full assessment:
+1. Ask me to write a Test Plan for this feature (wait for my answer)
+2. Ask me to write 6 test cases (wait for my answer)
+3. Ask me to write 1 bug report as if I found a bug (wait for my answer)
+4. Score each answer with feedback
+
+Go through it step by step. Start with task 1.`
+  },
+
+  // ── WEEK 3: Playwright Automation ──
+  {
+    week: 3, day: 15,
+    title: "Playwright Setup & First Test",
+    tags: ["playwright"],
+    site: "https://playwright.dev",
+    task: "Set up Playwright and write your very first automated test.",
+    prompt: `I know JavaScript basics. Help me set up Playwright and write my first test.
+
+1. Show me exact terminal commands to install Playwright (step by step)
+2. Show me the project folder structure after install
+3. Explain what each file does: playwright.config.js, package.json, tests folder
+4. Write my first test for saucedemo.com login — with a comment on EVERY single line explaining what it does
+5. Show me the command to run the test
+6. What should I see in the terminal when test passes vs fails?
+
+Write the code as if I have never seen Playwright before.`
+  },
+  {
+    week: 3, day: 16,
+    title: "Playwright Locators & Selectors",
+    tags: ["playwright"],
+    site: "https://www.saucedemo.com",
+    task: "Learn how to find elements on a page — the most important Playwright skill.",
+    prompt: `Teach me Playwright locators and selectors with real examples from saucedemo.com.
+
+1. What is a locator? Why do we need it?
+2. Show me all the ways to find elements:
+   - By ID: page.locator('#element-id')
+   - By class, text, role, placeholder, label
+   - page.getByRole(), page.getByText(), page.getByLabel(), page.getByPlaceholder()
+3. For saucedemo.com, show me how to locate:
+   - The username input
+   - The password input
+   - The login button
+   - The first product name
+   - The cart icon
+4. What is the difference between page.locator() and page.$()?
+5. How do I find locators myself using browser DevTools? Step by step.`
+  },
+  {
+    week: 3, day: 17,
+    title: "Playwright Actions & Assertions",
+    tags: ["playwright"],
+    site: "https://www.saucedemo.com",
+    task: "Learn to interact with pages and verify test results.",
+    prompt: `Teach me Playwright actions and assertions with examples from saucedemo.com.
+
+ACTIONS — show code for each:
+1. Click a button
+2. Type text in input
+3. Select dropdown option
+4. Check/uncheck checkbox
+5. Hover over element
+6. Press keyboard key
+7. Wait for element to appear
+
+ASSERTIONS — show code for each:
+1. Check URL changed
+2. Check text is visible
+3. Check element exists
+4. Check input has value
+5. Check element is NOT visible
+
+Write a complete test that: logs in → adds item to cart → checks cart count is 1
+Add comments on every line.`
+  },
+  {
+    week: 3, day: 18,
+    title: "Page Object Model (POM)",
+    tags: ["playwright"],
+    site: "https://www.saucedemo.com",
+    task: "Learn POM — the design pattern every QA company uses.",
+    prompt: `Teach me Page Object Model (POM) in Playwright from scratch.
+
+1. What is POM? Why do companies use it instead of writing everything in one file?
+2. Show me the folder structure a real company uses:
+   pages/ → LoginPage.js, InventoryPage.js, CartPage.js
+   tests/ → login.spec.js, cart.spec.js
+3. Write the complete LoginPage.js with all selectors and methods
+4. Write the complete login.spec.js that uses LoginPage.js
+5. Show me how POM makes tests easier to maintain
+
+Write every file completely with comments. Make it look like real company code on GitHub.`
+  },
+  {
+    week: 3, day: 19,
+    title: "Playwright — Test Data & Config",
+    tags: ["playwright"],
+    site: "https://www.saucedemo.com",
+    task: "Learn to manage test data and configuration professionally.",
+    prompt: `Teach me how to manage test data and configuration in Playwright like a real company does.
+
+1. How to store test data separately (test-data.js file) instead of hardcoding in tests
+2. How to use .env file for credentials (never hardcode passwords!)
+3. How to run tests in different browsers: Chrome, Firefox, Safari
+4. How to run tests in headed vs headless mode
+5. How to take screenshots when test fails (automatic)
+6. How to generate test reports (HTML report)
+
+Show me:
+- playwright.config.js with all these settings
+- A test that reads credentials from .env file
+- Command to run tests with HTML report
+
+Explain every config option.`
+  },
+  {
+    week: 3, day: 20,
+    title: "Playwright — Full E2E Test Suite",
+    tags: ["playwright"],
+    site: "https://www.saucedemo.com",
+    task: "Build a complete end-to-end test suite like a real project.",
+    prompt: `Help me build a complete Playwright E2E test suite for saucedemo.com.
+
+Build these test files:
+1. login.spec.js — 4 test cases (valid, invalid, empty, locked user)
+2. inventory.spec.js — 3 test cases (page loads, products visible, sorting works)
+3. cart.spec.js — 3 test cases (add item, remove item, cart count updates)
+4. checkout.spec.js — 2 test cases (complete purchase, empty cart checkout)
+
+For each file show:
+- The complete code with POM
+- Comments on complex lines
+- beforeEach hooks for login
+
+Also show me:
+- How to run only one test file
+- How to run only tests with a specific tag
+- How to run tests in parallel
+
+This should look like a real company GitHub repository.`
+  },
+  {
+    week: 3, day: 21,
+    title: "Week 3 Playwright Review",
+    tags: ["playwright", "interview"],
+    site: "https://playwright.dev/docs/intro",
+    task: "Test your Playwright knowledge with interview questions.",
+    prompt: `Give me a Playwright interview mock test. Ask questions one at a time.
+
+Cover these topics:
+- What is Playwright and why use it over Selenium?
+- What is POM and why use it?
+- How do you handle dynamic elements?
+- What is the difference between page.click() and page.locator().click()?
+- How do you run tests in parallel?
+- How do you handle authentication in tests?
+- What happens when a test fails? How do you debug?
+- How do you integrate Playwright with CI/CD?
+
+Ask ONE question at a time, wait for my answer, then give score + correct answer.
+Start now.`
+  },
+
+  // ── WEEK 4: API Testing + Interview Prep ──
+  {
+    week: 4, day: 22,
+    title: "API Testing Basics",
+    tags: ["api"],
+    site: "https://reqres.in",
+    task: "Learn what API testing is and how to do it in Postman.",
+    prompt: `Teach me API Testing from scratch. I am a QA tester.
+
+1. What is an API? Explain with a food delivery app example.
+2. What is REST API? What are GET, POST, PUT, DELETE, PATCH?
+3. What is a Request and Response? Show me the structure.
+4. What is a Status Code? Explain: 200, 201, 400, 401, 404, 500
+5. How to test an API using Postman — step by step with screenshots described
+6. Use this free API: https://reqres.in
+   - Show me how to test GET /api/users
+   - Show me how to test POST /api/login
+   - Show me how to test POST /api/register with missing field (error case)
+7. What do QA testers check when testing an API?`
+  },
+  {
+    week: 4, day: 23,
+    title: "API Testing with Playwright",
+    tags: ["api", "playwright"],
+    site: "https://reqres.in",
+    task: "Write API tests using Playwright's built-in API testing.",
+    prompt: `Teach me how to do API testing using Playwright (not Postman).
+
+1. Show me how Playwright can test APIs using request context
+2. Write complete API tests for https://reqres.in:
+   - GET /api/users — verify status 200 and response structure
+   - POST /api/login — verify successful login returns token
+   - POST /api/login with wrong password — verify 400 error
+   - GET /api/users/999 — verify 404 for non-existent user
+3. How do you assert response body in Playwright?
+4. How do you pass auth tokens in API requests?
+5. Show a real project structure that has both UI tests and API tests
+
+Write complete code with comments on every line.`
+  },
+  {
+    week: 4, day: 24,
+    title: "Database Basics for QA",
+    tags: ["manual"],
+    site: "https://www.w3schools.com/sql/",
+    task: "Learn basic SQL — QA testers use this to verify data in databases.",
+    prompt: `Teach me basic SQL for QA testing. I need this for my job.
+
+1. Why do QA testers need SQL? (real job scenarios)
+2. Teach me these SQL commands with examples:
+   - SELECT — to read data
+   - WHERE — to filter
+   - INSERT — to add test data
+   - UPDATE — to change data
+   - DELETE — to clean up test data
+   - JOIN — to get data from multiple tables
+3. Give me 5 real QA scenarios where I would use SQL:
+   e.g. "After registration, verify user record was created in users table"
+4. Show me SQL queries for each scenario above
+5. What tools do QA testers use to run SQL? (MySQL Workbench, DBeaver etc.)
+
+Make examples related to an e-commerce database.`
+  },
+  {
+    week: 4, day: 25,
+    title: "CI/CD for QA — GitHub Actions",
+    tags: ["playwright"],
+    site: "https://github.com",
+    task: "Learn how automation tests run automatically in real companies.",
+    prompt: `Teach me CI/CD for QA testers — specifically GitHub Actions with Playwright.
+
+1. What is CI/CD? Why do companies use it? Simple explanation.
+2. What is GitHub Actions?
+3. Show me a complete .github/workflows/playwright.yml file that:
+   - Runs on every push to main branch
+   - Installs Node.js and dependencies
+   - Runs all Playwright tests
+   - Saves test report as artifact
+   - Sends notification if tests fail
+4. What does "pipeline" mean in QA context?
+5. How do companies handle failed tests in CI/CD?
+6. What should a QA tester know about CI/CD for interviews?
+
+Explain like I will need to set this up on my first week of work.`
+  },
+  {
+    week: 4, day: 26,
+    title: "Interview Prep — Manual Testing",
+    tags: ["interview"],
+    site: "https://www.saucedemo.com",
+    task: "Practice the most common manual testing interview questions.",
+    prompt: `Give me a mock interview for Manual Testing — QA Engineer role, 3 years experience.
+
+Ask me these questions ONE AT A TIME and wait for my answer:
+
+1. Tell me about yourself as a QA engineer
+2. What is the difference between Severity and Priority? Give examples.
+3. You find a critical bug on the last day before release. What do you do?
+4. What is Regression Testing? How do you decide which tests to run?
+5. How do you write a good bug report? Walk me through your process.
+6. What is your testing process when you get a new feature to test?
+7. Explain the Bug Life Cycle
+8. What is Agile testing? What does QA do in a sprint?
+
+After each answer: Score /10, Good points, What I missed, Perfect answer example.
+Start with Question 1.`
+  },
+  {
+    week: 4, day: 27,
+    title: "Interview Prep — Automation & Playwright",
+    tags: ["interview", "playwright"],
+    site: "https://playwright.dev",
+    task: "Practice Playwright and automation interview questions.",
+    prompt: `Give me a mock interview for QA Automation Engineer — 3 years experience with Playwright.
+
+Ask me ONE at a time and wait for my answer:
+
+1. Why did you choose Playwright over Selenium?
+2. Explain Page Object Model with an example from your experience
+3. How do you handle test flakiness in automation?
+4. How do you handle dynamic elements that change every page load?
+5. What is the difference between page.locator() and page.waitForSelector()?
+6. How do you run tests in parallel in Playwright?
+7. How do you integrate Playwright tests with GitHub Actions CI/CD?
+8. You have 500 automated tests. Release is in 2 hours. Which tests do you run first?
+
+After each answer: Score /10, What was good, What I missed, Perfect answer.
+Start now.`
+  },
+  {
+    week: 4, day: 28,
+    title: "Interview Prep — Scenario Questions",
+    tags: ["interview"],
+    site: "https://www.saucedemo.com",
+    task: "Practice real scenario-based questions companies love to ask.",
+    prompt: `Give me 6 scenario-based QA interview questions — the kind companies actually ask.
+
+Give them ONE AT A TIME and wait for my answer each time:
+
+Scenario 1: "The developer says a bug you reported is not reproducible. What do you do?"
+Scenario 2: "You have 200 test cases to run but only 2 days before release. How do you prioritize?"
+Scenario 3: "Your automated test was passing yesterday but failing today. Nothing changed in the app. Why could this happen?"
+Scenario 4: "A feature works on Chrome but not on Firefox. How do you investigate and report this?"
+Scenario 5: "The product manager wants to skip testing to meet the deadline. How do you handle this?"
+Scenario 6: "You join a new company and there are zero test cases written. What do you do in your first week?"
+
+After each: Score, Analysis of my answer, What a senior QA would say.`
+  },
+  {
+    week: 4, day: 29,
+    title: "Build Your QA Portfolio",
+    tags: ["interview"],
+    site: "https://github.com",
+    task: "Create your QA portfolio on GitHub to show in interviews.",
+    prompt: `Help me build a QA portfolio on GitHub that will impress companies.
+
+1. What should a QA engineer's GitHub portfolio include?
+2. Create a README.md template for my QA portfolio repository
+3. What Playwright project should I build to show on my portfolio?
+   Give me a complete project idea using saucedemo.com with:
+   - Folder structure
+   - What tests to include
+   - How to write a good README
+4. How should I describe my QA skills on LinkedIn?
+   Write me a LinkedIn "About" section for a 3 year QA engineer
+5. What should my resume show under "QA Engineer" experience?
+   Write bullet points for resume based on saucedemo.com practice project
+6. What do I say when interviewer asks "Show me your GitHub"?`
+  },
+  {
+    week: 4, day: 30,
+    title: "🏆 Final Mock Interview — Full Round",
+    tags: ["interview", "manual", "playwright", "api"],
+    site: "https://www.saucedemo.com",
+    task: "Complete full mock interview. This is your final exam!",
+    prompt: `Conduct a FULL mock interview for QA Automation Engineer — 3 years experience.
+This is a complete interview simulation from start to finish.
+
+Round 1 — HR Round (3 questions):
+- Tell me about yourself
+- Why do you want to change your job?
+- Where do you see yourself in 3 years?
+
+Round 2 — Manual Testing (3 questions):
+- Explain your testing process
+- Difference between smoke and sanity testing
+- How do you handle a bug developer says is "by design"?
+
+Round 3 — Automation (3 questions):
+- Explain POM with a real example
+- How do you handle flaky tests?
+- Walk me through your CI/CD setup
+
+Round 4 — Practical Task:
+"I'm giving you saucedemo.com. You have 30 minutes. 
+Show me your test plan, write 3 test cases, and write 1 bug report."
+
+Ask each question ONE AT A TIME. Wait for answer. Score and give feedback.
+At the end give me: Overall score, Hire/No-hire decision, What to improve.
+Start the interview now.`
+  }
+];
+
+// Group by week
+const weeks = {
+  1: { label: "WEEK 1", title: "Manual Testing Foundations", desc: "Days 1–7 • Learn the basics" },
+  2: { label: "WEEK 2", title: "Hands-On Testing Practice", desc: "Days 8–14 • Practice on real sites" },
+  3: { label: "WEEK 3", title: "Playwright Automation", desc: "Days 15–21 • Write real test code" },
+  4: { label: "WEEK 4", title: "API Testing & Interview Prep", desc: "Days 22–30 • Get job-ready" }
+};
+
+// Load saved progress
+let completed = new Set(JSON.parse(localStorage.getItem('qa30_done') || '[]'));
+
+function saveProgress() {
+  try { localStorage.setItem('qa30_done', JSON.stringify([...completed])); } catch(e) {}
+  updateStats();
+}
+
+function updateStats() {
+  const done = completed.size;
+  const pct = Math.round((done / 30) * 100);
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('pctCount').textContent = pct + '%';
+  document.getElementById('mpPct').textContent = pct + '%';
+  document.getElementById('mpFill').style.width = pct + '%';
+  // Simple streak — count consecutive from day 1
+  let streak = 0;
+  for (let i = 1; i <= 30; i++) {
+    if (completed.has(i)) streak++;
+    else break;
+  }
+  document.getElementById('streakCount').textContent = streak;
+}
+
+function renderDays(filterTag) {
+  const container = document.getElementById('plansContainer');
+  container.innerHTML = '';
+
+  for (let w = 1; w <= 4; w++) {
+    const weekDays = plan.filter(d => d.week === w && (
+      !filterTag || filterTag === 'all' ||
+      (filterTag === 'pending' && !completed.has(d.day)) ||
+      d.tags.includes(filterTag)
+    ));
+    if (weekDays.length === 0) continue;
+
+    const wInfo = weeks[w];
+    const block = document.createElement('div');
+    block.className = `week-block w${w}`;
+    block.innerHTML = `
+      <div class="week-header">
+        <div class="week-pill">${wInfo.label}</div>
+        <div class="week-title">${wInfo.title}</div>
+        <div class="week-desc">${wInfo.desc}</div>
+      </div>
+      <div class="days-grid" id="week${w}grid"></div>`;
+    container.appendChild(block);
+
+    const grid = block.querySelector(`#week${w}grid`);
+    weekDays.forEach(d => {
+      const card = document.createElement('div');
+      card.className = `day-card${completed.has(d.day) ? ' completed' : ''}`;
+      card.id = `day-card-${d.day}`;
+
+      const tagHTML = d.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('');
+
+      card.innerHTML = `
+        <div class="day-card-top" onclick="toggleCard(${d.day})">
+          <div>
+            <div class="day-num">DAY ${String(d.day).padStart(2,'0')}</div>
+            <div class="day-title">${d.title}</div>
+          </div>
+          <button class="check-btn" onclick="event.stopPropagation();toggleDone(${d.day})">✓</button>
+        </div>
+        <div class="day-tags">${tagHTML}</div>
+        <div class="day-site">🌐 Practice site: <a href="${d.site}" target="_blank">${d.site.replace('https://','')}</a></div>
+        <div class="day-prompt" id="prompt-${d.day}">
+          <div class="prompt-inner">
+            <div class="prompt-label">// ChatGPT / Copilot Prompt — Copy & Paste</div>
+            <div class="prompt-box">${d.prompt}</div>
+            <button class="copy-btn" id="copy-${d.day}" onclick="copyPrompt(${d.day})">📋 Copy Prompt for ChatGPT / Copilot</button>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+  updateStats();
+}
+
+function toggleCard(day) {
+  const card = document.getElementById(`day-card-${day}`);
+  const prompt = document.getElementById(`prompt-${day}`);
+  const isExpanded = card.classList.contains('expanded');
+  // Close all
+  document.querySelectorAll('.day-card.expanded').forEach(c => c.classList.remove('expanded'));
+  if (!isExpanded) card.classList.add('expanded');
+}
+
+function toggleDone(day) {
+  if (completed.has(day)) completed.delete(day);
+  else {
+    completed.add(day);
+    showNotif(`✅ Day ${day} completed! Keep going!`);
+  }
+  const card = document.getElementById(`day-card-${day}`);
+  card.classList.toggle('completed', completed.has(day));
+  saveProgress();
+}
+
+function copyPrompt(day) {
+  const d = plan.find(p => p.day === day);
+  if (!d) return;
+  navigator.clipboard.writeText(d.prompt).then(() => {
+    const btn = document.getElementById(`copy-${day}`);
+    btn.textContent = '✅ Copied! Paste in ChatGPT or Copilot';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copy Prompt for ChatGPT / Copilot';
+      btn.classList.remove('copied');
+    }, 3000);
+  });
+}
+
+function filterDays(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDays(tag);
+}
+
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// Init
+renderDays('all');
+</script>
+</body>
+</html>

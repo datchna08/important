@@ -1,0 +1,24 @@
+1)Declare a variable name and assign your name. Print it.
+2)Create a variable age using let and print the value
+3)Declare a constant country and try to reassign it. What happens?
+4)Declare two numbers using var and print their sum.
+5)Declare a variable without assigning a value. What is the output?
+6)Create a variable isActive and assign a boolean value.
+7)Declare multiple variables in a single line.
+8)What will be the output? Copy code Javascript { var x = 10; } console.log(x); 
+9)What will be the output? Copy code Javascript { let y = 20; } console.log(y); 
+10)Predict the output: Copy code Javascript var a = 5; { var a = 10; } console.log(a); 
+11)Predict the output: Copy code Javascript let b = 5; { let b = 10; } console.log(b);
+12)Find the output: Copy code Javascript let a = 10, b = 3; console.log(a + b); console.log(a % b); 
+13)Write a program to calculate: sum difference product quotient of two numbers 
+14)What is the difference between ++i and i++?
+15)Find the output: Copy code Javascript let a = 10; a += 5; a *= 2; console.log(a); 
+16)Convert this code using shorthand operator: Copy code Javascript x = x + 10; 
+17)Predict the output: Copy code Javascript console.log(5 == "5"); console.log(5 === "5"); 
+18)What is the difference between == and ===? 
+19)Find the output: Copy code Javascript console.log(null == undefined); console.log(null === undefined); 
+20)Write a program to compare two numbers and print the greater one. 
+21)What will be the output? Copy code Javascript console.log(!true); 
+22)Write a program to check eligibility for voting using logical operators.
+Conditional (Ternary) Operator condition ? trueValue : false
+Value Convert this into ternary operator: Copy code Javascript if (a > b) { max = a; } else {   max = b; }

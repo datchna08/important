@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA Learning Tool — Real Job Simulator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --panel: #111827;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --green: #00ff88;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --card: #0f1929;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 30px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 40px 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, rgba(0,212,255,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Prompt Cards */
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .prompt-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .prompt-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.1);
+  }
+
+  .prompt-card.active {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+
+  .prompt-card .number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .prompt-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .prompt-card p {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.5;
+  }
+
+  .prompt-card .icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  /* Run button */
+  .run-section {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .run-btn {
+    background: linear-gradient(135deg, var(--accent), #0088cc);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  }
+
+  .run-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.4);
+  }
+
+  .run-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Output */
+  .output-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .output-section.visible { display: block; }
+
+  .output-header {
+    background: var(--panel);
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #ff5f57; }
+  .dot.yellow { background: #febc2e; }
+  .dot.green { background: #28c840; }
+
+  .output-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 8px;
+  }
+
+  .output-body {
+    padding: 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    min-height: 200px;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+
+  /* Loading */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 28px;
+  }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(0,212,255,0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Formatted output styles */
+  .output-body h2 {
+    color: var(--accent);
+    font-size: 15px;
+    margin: 20px 0 8px;
+    letter-spacing: 1px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .output-body h3 {
+    color: var(--accent2);
+    font-size: 13px;
+    margin: 14px 0 6px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .output-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 12px;
+  }
+
+  .output-body th {
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    padding: 8px 12px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+
+  .output-body td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .output-body tr:nth-child(even) td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .pass { color: var(--green); font-weight: 700; }
+  .fail { color: #ff4444; font-weight: 700; }
+  .pending { color: var(--accent2); font-weight: 700; }
+
+  .code-block {
+    background: #060d1a;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+    font-size: 12px;
+    color: #a8d8ff;
+  }
+
+  .bug-box {
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+  }
+
+  .bug-box .bug-title {
+    color: var(--accent2);
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 8px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .step-box {
+    background: rgba(0,255,136,0.05);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    margin: 2px;
+  }
+
+  .tag-blue { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .tag-green { background: rgba(0,255,136,0.15); color: var(--green); }
+  .tag-orange { background: rgba(255,107,53,0.15); color: var(--accent2); }
+
+  .status-bar {
+    padding: 12px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  /* Info tip */
+  .tip {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .tip span { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="badge">⚡ AI Powered — Real QA Job Simulator</div>
+    <h1>See How QA Testers<br><span>Work in Real Companies</span></h1>
+    <p class="subtitle">// Click any task below → AI generates real job output instantly</p>
+  </div>
+
+  <div class="tip">
+    <span>ℹ️ How to use:</span> Click one of the 5 real job tasks below, then click RUN. AI will generate exactly what a QA tester produces in a real company using saucedemo.com
+  </div>
+
+  <div class="prompt-grid">
+    <div class="prompt-card active" onclick="selectPrompt(0, this)">
+      <div class="icon">📋</div>
+      <div class="number">TASK 01</div>
+      <h3>Write Real Test Cases</h3>
+      <p>Like a QA tester writing test cases for login page in Excel/Jira</p>
+    </div>
+    <div class="prompt-card" onclick="selectPrompt(1, this)">
+      <div class="icon">🐛</div>
+      <div class="number">TASK 02</div>
+      <h3>Bug Report in Jira</h3>
+      <p>How to write a professional bug report when something breaks</p>
+    </div>
+    <div class="prompt-card" onclick="selectPrompt(2, this)">
+      <div class="icon">🎭</div>
+      <div class="number">TASK 03</div>
+      <h3>Playwright Script</h3>
+      <p>Real automation code a QA engineer writes for login testing</p>
+    </div>
+    <div class="prompt-card" onclick="selectPrompt(3, this)">
+      <div class="icon">📅</div>
+      <div class="number">TASK 04</div>
+      <h3>Full Day in QA Job</h3>
+      <p>What a QA tester does from morning standup to end of day</p>
+    </div>
+    <div class="prompt-card" onclick="selectPrompt(4, this)">
+      <div class="icon">🎤</div>
+      <div class="number">TASK 05</div>
+      <h3>Interview Q&A</h3>
+      <p>Real interview questions for 3 YOE QA with sample answers</p>
+    </div>
+  </div>
+
+  <div class="run-section">
+    <button class="run-btn" id="runBtn" onclick="runPrompt()">
+      ▶ RUN THIS TASK — See Real Output
+    </button>
+  </div>
+
+  <div class="output-section" id="outputSection">
+    <div class="output-header">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <span class="output-title" id="outputTitle">// output</span>
+    </div>
+    <div id="outputBody"></div>
+    <div class="status-bar" id="statusBar" style="display:none">
+      <div class="status-dot"></div>
+      <span id="statusText">Ready</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let selectedPrompt = 0;
+
+const prompts = [
+  {
+    title: "test-cases-login.md",
+    system: `You are a senior QA engineer at a software company with 10 years experience. 
+You write professional test case documents exactly as used in real IT companies.
+Always use proper QA terminology. Be specific and practical.
+Format your response with clear sections using markdown-style headers (## for sections, ### for subsections).
+Include a proper test case table with columns: TC ID | Title | Preconditions | Steps | Expected Result | Status`,
+    user: `Write a complete, professional test case document for testing the LOGIN PAGE of https://www.saucedemo.com
+
+Include:
+1. A brief introduction (what we are testing and why)
+2. Test environment details
+3. A full test case table with at least 8 test cases covering:
+   - Valid login
+   - Invalid username
+   - Invalid password  
+   - Empty fields
+   - SQL injection attempt
+   - Very long username
+   - Locked out user (username: locked_out_user)
+   - Remember me functionality check
+4. After the table, list 3 things a tester should check visually on the login page
+
+Make it look exactly like a real company QA document.`
+  },
+  {
+    title: "bug-report-jira.md",
+    system: `You are a QA tester writing bug reports in Jira at a real software company.
+Write bug reports in the exact format used in professional IT companies.
+Use proper severity/priority levels. Be detailed and precise.
+Format with ## headers for each section of the bug report.`,
+    user: `I found a bug on https://www.saucedemo.com:
+When I login with username "locked_out_user" and password "secret_sauce", the error message shows but the styling looks broken on mobile view.
+
+Write me 2 complete professional bug reports in Jira format:
+
+Bug Report 1: For the locked out user error message
+Bug Report 2: For a scenario where login button has no loading state (user can click multiple times)
+
+Each report must include:
+- Bug ID, Title, Reporter, Date
+- Environment (browser, OS, device)
+- Severity and Priority with explanation of why
+- Steps to Reproduce (numbered)
+- Expected Result
+- Actual Result  
+- Impact on users
+- Suggested Fix
+- Attachments needed
+
+Make it exactly like a real Jira bug report in a professional company.`
+  },
+  {
+    title: "playwright-login.spec.js",
+    system: `You are a senior QA automation engineer writing Playwright tests with JavaScript.
+You follow Page Object Model pattern and real company coding standards.
+Write clean, well-commented code exactly as used in professional projects.
+Use ## headers to explain each section before showing code blocks.`,
+    user: `Write a complete Playwright automation test suite for https://www.saucedemo.com login page.
+
+Include:
+1. First show the folder structure a real company uses
+2. The Page Object Model file for login page (loginPage.js) with all selectors and methods
+3. The test spec file (login.spec.js) with these test cases:
+   - Valid login → verify redirects to inventory page
+   - Invalid password → verify error message
+   - Empty username → verify error  
+   - Locked out user → verify specific error message
+   - Verify login page title and UI elements exist
+4. A brief explanation of what each part does
+
+Add comments on EVERY line explaining what it does (because I am learning).
+Make it look exactly like code in a real company GitHub repository.`
+  },
+  {
+    title: "qa-daily-job.md",
+    system: `You are a QA tester at a real software company explaining your daily work routine.
+Be very practical and specific. Include real dialogue, real Jira task examples, real standup answers.
+Format with ## for time blocks and ### for sub-activities.
+Make it feel like a real person explaining their actual job day.`,
+    user: `Show me a complete realistic day in the life of a QA tester at a software company.
+The project is an e-commerce site like saucedemo.com. We are in Sprint 3, Day 2.
+
+Walk me through the FULL DAY hour by hour:
+
+09:00 - Morning standup (show exactly what QA says)
+09:30 - Picking up Jira tasks (show example task description)
+10:00 - Writing test cases (show 3 example test cases they write)
+11:00 - Manual testing session (what they actually do and check)
+12:00 - Lunch break
+13:00 - Found a bug! Writing bug report (show the actual report)
+14:00 - Team meeting with developers (what QA discusses)
+15:00 - Writing Playwright automation (show code snippet)
+16:00 - Retesting fixed bugs
+16:30 - Updating Jira tickets (show how they update)
+17:00 - End of day — what they write in standup update
+
+Include real dialogue, real examples, real Jira ticket content.
+Make it feel like I am watching a real QA tester work.`
+  },
+  {
+    title: "qa-interview-qa.md",
+    system: `You are a senior QA manager conducting a real job interview for a QA Automation Engineer position.
+The candidate claims 3 years of experience. Ask realistic questions and provide ideal answers.
+Format with ## for each question number and ### for the ideal answer.
+Be direct and practical — no fluff.`,
+    user: `Give me 8 real QA Automation Engineer interview questions for someone with 3 years experience.
+
+For EACH question include:
+1. The interview question (exactly as asked in real interviews)
+2. Why interviewers ask this question
+3. The IDEAL answer a strong candidate gives
+4. Common MISTAKES weak candidates make
+5. A follow-up question the interviewer might ask
+
+Cover these topics:
+- Q1-2: Manual testing fundamentals  
+- Q3: Bug reporting and life cycle
+- Q4-5: Playwright/automation specific
+- Q6: API testing
+- Q7: Agile/Scrum in QA
+- Q8: A scenario-based problem solving question
+
+Make these questions exactly what real companies ask in interviews for QA roles.`
+  }
+];
+
+function selectPrompt(index, card) {
+  selectedPrompt = index;
+  document.querySelectorAll('.prompt-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+}
+
+function formatOutput(text) {
+  // Convert markdown-style formatting to HTML
+  let html = text
+    // Headers
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    // Bold
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#e2e8f0">$1</strong>')
+    // Code blocks
+    .replace(/```[\w]*\n?([\s\S]*?)```/g, '<div class="code-block">$1</div>')
+    // Inline code
+    .replace(/`([^`]+)`/g, '<code style="background:rgba(0,212,255,0.1);color:var(--accent);padding:1px 6px;border-radius:4px">$1</code>')
+    // Pass/Fail/Pending status
+    .replace(/\b(PASS|✅ Pass)\b/g, '<span class="pass">✅ PASS</span>')
+    .replace(/\b(FAIL|❌ Fail)\b/g, '<span class="fail">❌ FAIL</span>')
+    .replace(/\b(PENDING|⏳ Pending)\b/g, '<span class="pending">⏳ PENDING</span>')
+    // Tags
+    .replace(/\[HIGH\]/g, '<span class="tag tag-orange">HIGH</span>')
+    .replace(/\[MEDIUM\]/g, '<span class="tag tag-blue">MEDIUM</span>')
+    .replace(/\[LOW\]/g, '<span class="tag tag-green">LOW</span>')
+    .replace(/\[CRITICAL\]/g, '<span class="tag tag-orange">CRITICAL</span>')
+    // Line breaks
+    .replace(/\n/g, '<br>');
+
+  return html;
+}
+
+async function runPrompt() {
+  const btn = document.getElementById('runBtn');
+  const outputSection = document.getElementById('outputSection');
+  const outputBody = document.getElementById('outputBody');
+  const outputTitle = document.getElementById('outputTitle');
+  const statusBar = document.getElementById('statusBar');
+  const statusText = document.getElementById('statusText');
+
+  btn.disabled = true;
+  btn.textContent = '⏳ AI is generating real output...';
+
+  outputSection.classList.add('visible');
+  outputTitle.textContent = `// ${prompts[selectedPrompt].title}`;
+  outputBody.innerHTML = `
+    <div class="loading">
+      <div class="spinner"></div>
+      <span>AI is generating real QA work output... just like a real company tool would produce...</span>
+    </div>`;
+  statusBar.style.display = 'none';
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: prompts[selectedPrompt].system,
+        messages: [{ role: "user", content: prompts[selectedPrompt].user }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.map(b => b.text || '').join('') || 'No response received.';
+
+    outputBody.innerHTML = `<div class="output-body">${formatOutput(text)}</div>`;
+    statusBar.style.display = 'flex';
+    statusText.textContent = `✅ Generated successfully — This is exactly what QA testers produce in real companies`;
+
+  } catch (err) {
+    outputBody.innerHTML = `<div class="output-body" style="color:#ff4444">Error: ${err.message}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '▶ RUN THIS TASK — See Real Output';
+}
+</script>
+</body>
+</html>

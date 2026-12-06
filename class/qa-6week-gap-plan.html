@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6-Week QA Job Ready Plan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400;0,600;0,700;1,400&family=Azeret+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #f7f3ee;
+  --ink: #1c1917;
+  --paper: #ffffff;
+  --border: #e2d9cc;
+  --muted: #9c8f82;
+
+  --g1: #16a34a;   /* week 1-2 playwright - green */
+  --g1bg: #f0fdf4;
+  --g2: #2563eb;   /* week 3 api - blue */
+  --g2bg: #eff6ff;
+  --g3: #9333ea;   /* week 4 github - purple */
+  --g3bg: #faf5ff;
+  --g4: #dc2626;   /* week 5-6 interview - red */
+  --g4bg: #fef2f2;
+
+  --shadow: 3px 3px 0 #1c1917;
+  --shadow-lg: 5px 5px 0 #1c1917;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Familjen Grotesk', sans-serif;
+  min-height: 100vh;
+}
+
+/* paper texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 16px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 16px;
+  padding: 40px 40px 36px;
+  margin-bottom: 28px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+.hero::after {
+  content: '6W';
+  position: absolute;
+  right: -16px;
+  bottom: -32px;
+  font-size: 160px;
+  font-weight: 700;
+  opacity: 0.06;
+  font-family: 'Azeret Mono', monospace;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #a8d8a8;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+.hero h1 em {
+  font-style: italic;
+  color: #86efac;
+}
+
+.hero-sub {
+  color: #a8a09a;
+  font-size: 15px;
+  max-width: 520px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+
+/* Stats row */
+.stats-row {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 14px 20px;
+  text-align: center;
+  min-width: 100px;
+}
+
+.stat-num {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #a8a09a;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── OVERALL PROGRESS ── */
+.overall-progress {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.op-label {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-width: 120px;
+}
+
+.op-bar-wrap { flex: 1; min-width: 200px; }
+
+.op-bar-bg {
+  height: 10px;
+  background: var(--border);
+  border-radius: 100px;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+}
+
+.op-bar-fill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 100px;
+  transition: width 0.6s ease;
+}
+
+.op-pct {
+  font-family: 'Azeret Mono', monospace;
+  font-weight: 700;
+  font-size: 20px;
+  min-width: 50px;
+  text-align: right;
+}
+
+.op-days {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── WEEK BLOCKS ── */
+.week-block {
+  margin-bottom: 20px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.week-header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.week-header:hover { opacity: 0.85; }
+
+.week-tag {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 100px;
+  border: 1.5px solid currentColor;
+}
+
+.week-title {
+  font-size: 18px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.week-progress-text {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.week-chevron {
+  font-size: 18px;
+  transition: transform 0.3s;
+}
+
+.week-block.open .week-chevron { transform: rotate(180deg); }
+
+/* Week color themes */
+.wk-playwright .week-header { background: var(--g1bg); }
+.wk-playwright .week-tag { color: var(--g1); border-color: var(--g1); }
+.wk-playwright .week-title { color: var(--g1); }
+
+.wk-api .week-header { background: var(--g2bg); }
+.wk-api .week-tag { color: var(--g2); border-color: var(--g2); }
+.wk-api .week-title { color: var(--g2); }
+
+.wk-github .week-header { background: var(--g3bg); }
+.wk-github .week-tag { color: var(--g3); border-color: var(--g3); }
+.wk-github .week-title { color: var(--g3); }
+
+.wk-interview .week-header { background: var(--g4bg); }
+.wk-interview .week-tag { color: var(--g4); border-color: var(--g4); }
+.wk-interview .week-title { color: var(--g4); }
+
+/* Days container */
+.week-days {
+  display: none;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+.week-block.open .week-days { display: block; }
+
+/* Day row */
+.day-row {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+
+.day-row:last-child { border-bottom: none; }
+
+.day-row.done { background: #f9fdf9; }
+
+.day-top {
+  padding: 16px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.day-check {
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  transition: all 0.2s;
+  margin-top: 1px;
+}
+
+.day-row.done .day-check {
+  background: var(--g1);
+  border-color: var(--g1);
+  color: white;
+}
+
+.day-info { flex: 1; }
+
+.day-num {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+
+.day-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+
+.day-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.dtag {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  border: 1px solid;
+}
+
+.dtag-playwright { color: var(--g1); border-color: rgba(22,163,74,0.3); background: rgba(22,163,74,0.07); }
+.dtag-api { color: var(--g2); border-color: rgba(37,99,235,0.3); background: rgba(37,99,235,0.07); }
+.dtag-github { color: var(--g3); border-color: rgba(147,51,234,0.3); background: rgba(147,51,234,0.07); }
+.dtag-interview { color: var(--g4); border-color: rgba(220,38,38,0.3); background: rgba(220,38,38,0.07); }
+.dtag-sql { color: #d97706; border-color: rgba(217,119,6,0.3); background: rgba(217,119,6,0.07); }
+.dtag-practice { color: var(--muted); border-color: var(--border); }
+
+.day-expand-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: all 0.2s;
+  margin-top: 2px;
+}
+
+.day-expand-btn:hover { border-color: var(--ink); color: var(--ink); }
+.day-row.expanded .day-expand-btn { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Day detail */
+.day-detail {
+  display: none;
+  padding: 0 24px 20px 62px;
+}
+
+.day-row.expanded .day-detail { display: block; }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 640px) { .detail-grid { grid-template-columns: 1fr; } }
+
+.detail-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: var(--bg);
+}
+
+.detail-card-title {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.detail-card-body {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.detail-card-body code {
+  background: rgba(0,0,0,0.06);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+}
+
+/* Prompt section */
+.prompt-section {
+  margin-top: 12px;
+}
+
+.prompt-section-title {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prompt-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+
+.ptab {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+
+.ptab.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.prompt-box {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 16px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #c9d1d9;
+  white-space: pre-wrap;
+  word-break: break-word;
+  position: relative;
+}
+
+.copy-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.copy-btn {
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+
+.copy-btn:hover { opacity: 0.8; }
+.copy-btn.copied { background: var(--g1); }
+
+.site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: 'Azeret Mono', monospace;
+  font-size: 11px;
+  color: var(--g2);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+
+.site-link:hover { border-color: var(--g2); }
+
+/* SQL bonus card */
+.sql-bonus {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 2px solid #d97706;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  box-shadow: 3px 3px 0 #d97706;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.sql-bonus-icon { font-size: 32px; flex-shrink: 0; }
+
+.sql-bonus-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #92400e;
+  margin-bottom: 6px;
+}
+
+.sql-bonus-body {
+  font-size: 13px;
+  color: #78350f;
+  line-height: 1.7;
+}
+
+/* Milestone cards */
+.milestones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.milestone {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.milestone.achieved {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.milestone-icon { font-size: 28px; margin-bottom: 8px; }
+.milestone-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+.milestone-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.milestone.achieved .milestone-desc { color: #a8a09a; }
+
+/* notif */
+.notif {
+  position: fixed; bottom:24px; right:24px;
+  background: var(--ink); color: var(--bg);
+  padding: 12px 20px; border-radius: 8px;
+  font-weight: 700; font-size: 13px;
+  z-index: 999;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s;
+  font-family: 'Azeret Mono', monospace;
+  box-shadow: var(--shadow);
+}
+.notif.show { transform: translateY(0); opacity:1; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">⚡ Gap-Filling Roadmap</div>
+    <h1>6 Weeks to<br><em>QA Job Ready</em></h1>
+    <p class="hero-sub">Focused plan covering your 4 remaining gaps — Playwright, API Testing, GitHub Project, and Interview Confidence. SQL ✅ already done!</p>
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num" style="color:#86efac" id="daysCompleted">0</div>
+        <div class="stat-label">Days Done</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#fde68a">30</div>
+        <div class="stat-label">Total Days</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#c4b5fd" id="streakStat">0</div>
+        <div class="stat-label">Streak 🔥</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#f9a8d4" id="pctStat">0%</div>
+        <div class="stat-label">Complete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SQL bonus card -->
+  <div class="sql-bonus">
+    <div class="sql-bonus-icon">🎯</div>
+    <div>
+      <div class="sql-bonus-title">✅ SQL — Already Your Advantage!</div>
+      <div class="sql-bonus-body">Since you know SQL, use it as your <strong>killer answer</strong> in every interview. When asked "how do you verify test results?", say: <em>"I check at 3 levels — UI, API response, and database using SQL SELECT queries."</em> Most junior QA candidates can't say this. You can.</div>
+    </div>
+  </div>
+
+  <!-- Overall progress -->
+  <div class="overall-progress">
+    <div class="op-label">Overall Progress</div>
+    <div class="op-bar-wrap">
+      <div class="op-bar-bg">
+        <div class="op-bar-fill" id="opFill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="op-pct" id="opPct">0%</div>
+    <div class="op-days" id="opDays">0 / 30 days</div>
+  </div>
+
+  <!-- Milestones -->
+  <div class="milestones" id="milestonesRow">
+    <div class="milestone" id="ms1">
+      <div class="milestone-icon">🎭</div>
+      <div class="milestone-title">Playwright Pro</div>
+      <div class="milestone-desc">Complete Weeks 1–2</div>
+    </div>
+    <div class="milestone" id="ms2">
+      <div class="milestone-icon">🔌</div>
+      <div class="milestone-title">API Tester</div>
+      <div class="milestone-desc">Complete Week 3</div>
+    </div>
+    <div class="milestone" id="ms3">
+      <div class="milestone-icon">🐙</div>
+      <div class="milestone-title">GitHub Portfolio</div>
+      <div class="milestone-desc">Complete Week 4</div>
+    </div>
+    <div class="milestone" id="ms4">
+      <div class="milestone-icon">🏆</div>
+      <div class="milestone-title">Job Ready!</div>
+      <div class="milestone-desc">Complete all 6 weeks</div>
+    </div>
+  </div>
+
+  <!-- WEEK BLOCKS -->
+  <div id="weeksContainer"></div>
+
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+const weeks = [
+  {
+    id: 'w1',
+    theme: 'wk-playwright',
+    tag: 'WEEK 1–2',
+    title: 'Playwright Deep Dive',
+    tagClass: 'dtag-playwright',
+    days: [
+      {
+        day: 1, title: 'POM — Page Object Model Full Project',
+        tags: ['playwright'],
+        task: 'Build a complete POM structure for saucedemo.com from scratch.',
+        site: 'https://www.saucedemo.com',
+        practice: 'Create folders: pages/, tests/, utils/. Write LoginPage.js with all selectors and actions. Write a login.spec.js that uses it.',
+        chatgpt: `I am a QA automation engineer learning Playwright with JavaScript. Teach me Page Object Model (POM) by building a complete project for saucedemo.com.
+
+Show me:
+1. The exact folder structure a real company uses
+2. Complete LoginPage.js with constructor, all selectors, and methods (login, getErrorMessage)
+3. Complete InventoryPage.js with selectors and methods (getProductNames, addToCart)
+4. A login.spec.js test file that imports and uses LoginPage.js
+5. Explain WHY each part is written the way it is
+
+Add comments on every line. Make it look like real company code.`,
+        copilot: `Create a complete Playwright Page Object Model project for https://www.saucedemo.com.
+
+Requirements:
+- pages/LoginPage.js — all login page selectors and methods
+- pages/InventoryPage.js — product page selectors
+- tests/login.spec.js — 4 test cases using the page objects
+- playwright.config.js — proper configuration
+
+I am a QA engineer with 3 years experience. Make the code production-quality with JSDoc comments.`
+      },
+      {
+        day: 2, title: 'Handling Alerts, Popups & Dialogs',
+        tags: ['playwright'],
+        task: 'Learn to handle browser alerts, confirm boxes, and popups in Playwright.',
+        site: 'https://demoqa.com/alerts',
+        practice: 'Go to demoqa.com/alerts. Write Playwright code to: accept an alert, dismiss a confirm dialog, and read alert text.',
+        chatgpt: `Teach me how to handle browser dialogs in Playwright with JavaScript.
+
+Show me complete code examples for:
+1. Simple alert — how to accept it and read the message
+2. Confirm dialog — how to accept it and how to dismiss it
+3. Prompt dialog — how to type text into it
+4. How to handle unexpected popups that might appear during tests
+
+Use https://demoqa.com/alerts as the practice site.
+Add comments on every single line explaining what each line does.
+Tell me what common mistakes beginners make with dialog handling.`,
+        copilot: `Write Playwright tests for handling browser dialogs on https://demoqa.com/alerts.
+
+Include:
+- Test for accepting a simple alert
+- Test for dismissing a confirm dialog
+- Test for entering text in a prompt dialog
+- beforeEach setup
+- Proper assertions after each dialog interaction
+
+3 years QA experience level code quality.`
+      },
+      {
+        day: 3, title: 'File Uploads & Downloads',
+        tags: ['playwright'],
+        task: 'Test file upload and download features — common in real projects.',
+        site: 'https://demoqa.com/upload-download',
+        practice: 'Write Playwright code to upload a file, verify the filename appears, and download a file.',
+        chatgpt: `Teach me how to handle file uploads and downloads in Playwright.
+
+1. How to upload a file using page.setInputFiles()
+2. How to upload multiple files at once
+3. How to verify the file was uploaded successfully (check filename visible)
+4. How to handle file download and verify the file was saved
+5. How to create a temporary test file in the test itself
+
+Use https://demoqa.com/upload-download as the practice site.
+Write complete runnable code with comments on every line.
+What are the most common bugs testers find in file upload features?`,
+        copilot: `Write complete Playwright tests for file upload and download on https://demoqa.com/upload-download.
+
+Tests needed:
+- Upload a single file and verify filename shown
+- Try uploading wrong file type (negative test)
+- Download a file and verify it exists
+- Use fixtures for test file creation
+
+Production quality code with error handling.`
+      },
+      {
+        day: 4, title: 'iFrames & Shadow DOM',
+        tags: ['playwright'],
+        task: 'Learn to interact with iframes — very common in real company projects.',
+        site: 'https://demoqa.com/frames',
+        practice: 'Write Playwright code to switch into an iframe, read text inside it, and interact with elements inside an iframe.',
+        chatgpt: `Teach me how to handle iFrames in Playwright with JavaScript.
+
+1. What is an iFrame and why do QA testers need to handle it differently?
+2. How to locate an iFrame element using Playwright
+3. How to use frameLocator() to interact with elements inside an iFrame
+4. How to handle nested iFrames
+5. What is Shadow DOM and how is it different from iFrames?
+
+Use https://demoqa.com/frames as practice site.
+Give me complete working code examples.
+What common bugs appear in iFrame implementations that QA should look for?`,
+        copilot: `Write Playwright tests for iFrame interactions on https://demoqa.com/frames.
+
+Cover:
+- Reading text from inside an iFrame
+- Clicking elements inside iFrame
+- Nested iFrame navigation
+- Assertions on iFrame content
+
+Include clear comments explaining the frameLocator approach.`
+      },
+      {
+        day: 5, title: 'Screenshots, Videos & Test Reports',
+        tags: ['playwright'],
+        task: 'Configure Playwright to automatically capture evidence when tests fail.',
+        site: 'https://playwright.dev/docs/test-reporters',
+        practice: 'Configure playwright.config.js to take screenshots on failure, record videos, and generate HTML reports.',
+        chatgpt: `Teach me how to configure Playwright to capture evidence when tests fail and generate reports.
+
+Show me a complete playwright.config.js that:
+1. Takes screenshot automatically when test FAILS
+2. Records video of every test run
+3. Generates an HTML report after all tests finish
+4. Retries failed tests 2 times before marking as failed
+5. Sets a timeout for tests
+
+Also show me:
+- How to manually take a screenshot inside a test
+- How to view the HTML report in browser
+- How to attach screenshots to bug reports
+
+This is critical for real company QA work — explain each config option.`,
+        copilot: `Create a comprehensive playwright.config.js for a production QA project.
+
+Requirements:
+- Screenshots on failure
+- Video recording for failed tests
+- HTML + JSON reporters
+- 2 retries on failure
+- 30 second test timeout
+- Run on Chrome, Firefox, Safari
+- Parallel execution settings
+- Base URL configuration for saucedemo.com
+
+Explain every single configuration option.`
+      },
+      {
+        day: 6, title: 'Parallel Testing & Cross Browser',
+        tags: ['playwright'],
+        task: 'Run tests across multiple browsers simultaneously — like real companies do.',
+        site: 'https://playwright.dev/docs/test-parallel',
+        practice: 'Configure tests to run in parallel on Chrome, Firefox, and Safari. Understand which tests should NOT run in parallel.',
+        chatgpt: `Teach me parallel testing and cross-browser testing in Playwright.
+
+1. What is parallel testing? Why do companies use it?
+2. How to configure tests to run on Chrome, Firefox, and Safari
+3. How to run tests in parallel (multiple tests at same time)
+4. What tests should NOT be parallelized and why?
+5. How to run only Chrome tests: command line examples
+6. How to run only one specific test file
+7. How to tag tests and run only tagged tests
+
+Show me the playwright.config.js settings for all of this.
+What browser differences should QA testers test for specifically?`,
+        copilot: `Configure Playwright for parallel cross-browser testing of saucedemo.com.
+
+Show:
+- playwright.config.js with Chrome, Firefox, Safari projects
+- How to run tests in parallel with worker configuration
+- Command to run only specific browser
+- How to skip a test for a specific browser
+- Tags for smoke vs regression test suites
+- GitHub Actions workflow that runs all browsers in parallel`
+      },
+      {
+        day: 7, title: 'GitHub Actions CI/CD Pipeline',
+        tags: ['playwright', 'github'],
+        task: 'Set up automated test runs on every code push — this is what real companies do.',
+        site: 'https://github.com',
+        practice: 'Create a .github/workflows/tests.yml file that runs your Playwright tests automatically on GitHub.',
+        chatgpt: `Teach me how to set up a GitHub Actions CI/CD pipeline for Playwright tests.
+
+1. What is GitHub Actions? Simple explanation.
+2. Show me a complete .github/workflows/playwright.yml file that:
+   - Triggers on push to main branch AND on pull requests
+   - Sets up Node.js
+   - Installs dependencies and Playwright browsers
+   - Runs all tests
+   - Saves HTML report as downloadable artifact
+   - Shows test results in pull request
+3. How do I store passwords and secrets safely in GitHub Actions?
+4. What happens when a test fails in the pipeline?
+5. Show me how to view the test report after the pipeline runs
+
+Make it exactly what a 3-year QA engineer would set up on their first week.`,
+        copilot: `Create a complete GitHub Actions workflow for running Playwright tests.
+
+Requirements:
+- Trigger on push and pull_request to main
+- Node.js 18 setup
+- Cache node_modules for faster runs
+- Install Playwright with all browsers
+- Run tests in parallel
+- Upload HTML report as artifact on failure
+- Slack notification on failure (template)
+- Use GitHub secrets for credentials`
+      },
+      {
+        day: 8, title: 'Debugging Flaky Tests',
+        tags: ['playwright', 'practice'],
+        task: 'Learn to identify and fix the most common cause of test failures in real projects.',
+        site: 'https://playwright.dev/docs/debug',
+        practice: 'Learn 5 common reasons tests become flaky and how to fix each one.',
+        chatgpt: `Teach me how to debug and fix flaky tests in Playwright.
+
+1. What is a "flaky test"? Why do companies hate them?
+2. The 5 most common reasons tests fail randomly:
+   - Timing issues (element not ready)
+   - Dynamic content
+   - Test data conflicts
+   - Network delays
+   - Browser differences
+3. How to fix each issue with specific Playwright code
+4. How to use Playwright's built-in debug mode: npx playwright test --debug
+5. How to use the Playwright trace viewer to see what went wrong
+6. How to use page.waitForLoadState() and page.waitForSelector()
+
+Give me real examples of buggy test code and the fixed version for each case.`,
+        copilot: `Show me common Playwright test reliability patterns and anti-patterns.
+
+Cover:
+- Hard waits (bad) vs smart waits (good) with code examples
+- waitForLoadState options and when to use each
+- Handling race conditions in tests
+- Auto-retry assertions with expect.toPass()
+- Network idle waiting
+- Debug mode and trace viewer usage
+
+Include before/after examples showing the fix for each pattern.`
+      },
+      {
+        day: 9, title: 'Complete E2E Test Suite — Week 1 Project',
+        tags: ['playwright', 'practice'],
+        task: 'Build your first complete, professional test suite for saucedemo.com.',
+        site: 'https://www.saucedemo.com',
+        practice: 'Write a complete test suite: login tests, inventory tests, cart tests, checkout tests. Use POM, take screenshots on failure, run on 2 browsers.',
+        chatgpt: `Help me build a complete professional Playwright E2E test suite for saucedemo.com.
+
+Build the full project:
+1. Folder structure (pages/, tests/, utils/, .github/)
+2. LoginPage.js, InventoryPage.js, CartPage.js, CheckoutPage.js
+3. login.spec.js — 4 tests
+4. cart.spec.js — 3 tests  
+5. checkout.spec.js — 3 tests
+6. playwright.config.js — screenshots on fail, HTML report, Chrome + Firefox
+7. GitHub Actions workflow
+8. README.md explaining the project
+
+This should be good enough to put on GitHub and show in interviews.
+Make it look like real senior QA engineer wrote it.`,
+        copilot: `Review and complete my Playwright test suite for saucedemo.com.
+
+I need a complete, interview-ready project with:
+- Full POM implementation
+- 10+ test cases covering critical user journeys
+- Data-driven tests using test.each()
+- Proper beforeEach/afterEach hooks
+- Custom reporter or extended assertions
+- Good README with setup instructions and test coverage table`
+      },
+      {
+        day: 10, title: 'API Testing in Playwright',
+        tags: ['playwright', 'api'],
+        task: 'Write API tests directly in Playwright — no Postman needed.',
+        site: 'https://reqres.in',
+        practice: 'Use Playwright request context to test GET, POST, PUT, DELETE endpoints on reqres.in.',
+        chatgpt: `Teach me API testing using Playwright's built-in APIRequestContext.
+
+1. Why test APIs in Playwright instead of just Postman?
+2. How to create an API request context in Playwright
+3. Write complete tests for https://reqres.in:
+   - GET /api/users — verify 200, check response has data array
+   - POST /api/users — create user, verify 201, check ID in response
+   - PUT /api/users/2 — update user, verify 200
+   - DELETE /api/users/2 — verify 204
+   - POST /api/login wrong password — verify 400 and error message
+4. How to extract and use auth tokens in subsequent requests
+5. How to combine API test + UI test in one spec (API to set up data, UI to verify)
+
+Write complete code with comments. Show how response body is validated.`,
+        copilot: `Create a comprehensive Playwright API test suite for https://reqres.in.
+
+Include:
+- Test for all HTTP methods: GET, POST, PUT, PATCH, DELETE
+- Status code assertions
+- Response body schema validation
+- Auth token extraction and reuse
+- Negative test cases (400, 401, 404, 500)
+- A combined test: create user via API, verify via UI
+- APIRequestContext setup in fixtures`
+      },
+      {
+        day: 11, title: 'SQL + API + UI — 3-Layer Testing',
+        tags: ['playwright', 'api', 'sql'],
+        task: 'Learn to verify data at all 3 layers — your biggest interview differentiator.',
+        site: 'https://reqres.in',
+        practice: 'Write a test that: creates a user via API, checks UI shows the user, then writes the SQL query you would run to verify the database.',
+        chatgpt: `Teach me how to do 3-layer test verification like a senior QA engineer.
+
+Scenario: A user submits a registration form on a website.
+
+Show me how to verify this at all 3 layers:
+
+LAYER 1 — UI Testing:
+- Playwright code to fill and submit the form
+- Verify success message appears
+
+LAYER 2 — API Testing:
+- Playwright API request to GET the user you just created
+- Verify the response has the correct data
+
+LAYER 3 — Database (SQL):
+- Write the SQL query to verify the user record was created
+- What columns to check, what values to verify
+- How to check no duplicate records were created
+
+This is the answer that impresses interviewers. Show me how to explain this clearly in an interview too.`,
+        copilot: `Design a 3-layer test verification strategy for a user registration feature.
+
+Show:
+- Playwright UI test for form submission
+- Playwright API test to verify the created resource  
+- SQL queries to verify database state (SELECT, COUNT, JOIN examples)
+- How to structure this as a single test with all 3 verifications
+- Interview explanation template for this approach`
+      },
+      {
+        day: 12, title: 'Week 1-2 Playwright Review',
+        tags: ['playwright', 'interview'],
+        task: 'Self-assess everything you learned. Answer real interview questions.',
+        site: 'https://www.saucedemo.com',
+        practice: 'Answer 8 Playwright interview questions. Check your answers against the ideal answers.',
+        chatgpt: `Give me a Playwright interview mock test for a 3 year QA Automation Engineer role.
+
+Ask me these 8 questions ONE AT A TIME. Wait for my answer before the next question.
+
+After each answer give me:
+- Score: X/10
+- What was GOOD in my answer
+- What important points I MISSED
+- The IDEAL answer a senior QA would give
+
+Questions:
+1. What is Page Object Model and why do companies use it?
+2. How do you handle a test that sometimes passes and sometimes fails?
+3. What is the difference between page.click() and page.locator().click()?
+4. How do you run tests on multiple browsers?
+5. How do you capture screenshots when a test fails?
+6. Explain how you would set up CI/CD for your Playwright tests
+7. How do you handle iFrames in Playwright?
+8. How do you do API testing in Playwright?
+
+Start with Question 1 now.`,
+        copilot: `Conduct a Playwright technical interview for a QA Automation Engineer with 3 years experience.
+
+Focus areas:
+- Architecture decisions (POM, fixtures, hooks)
+- Debugging and troubleshooting skills
+- CI/CD integration knowledge
+- API + UI testing combination
+- Performance and reliability practices
+
+Ask one question at a time, evaluate my answer, then continue.`
+      }
+    ]
+  },
+  {
+    id: 'w3',
+    theme: 'wk-api',
+    tag: 'WEEK 3',
+    title: 'API Testing with Postman',
+    tagClass: 'dtag-api',
+    days: [
+      {
+        day: 13, title: 'Postman Setup & First API Test',
+        tags: ['api'],
+        task: 'Install Postman and make your first real API call.',
+        site: 'https://reqres.in',
+        practice: 'Download Postman. Send a GET request to reqres.in/api/users. Verify the response.',
+        chatgpt: `Teach me API testing with Postman from scratch. I am a QA tester.
+
+1. What is an API? Real-world example using Swiggy food ordering.
+2. Download and install Postman — what to click (step by step)
+3. Make my first request: GET https://reqres.in/api/users
+4. Explain the Postman interface: URL bar, method selector, headers, body, response
+5. What do I check in the response? Status code, response time, body structure
+6. How to read JSON response data
+7. Show me the test assertions Postman can run automatically
+
+Make it like sitting next to me watching my screen.`,
+        copilot: `Create a Postman tutorial for QA testers starting from zero.
+
+Cover the complete Postman workflow:
+- Interface overview
+- Making GET, POST, PUT, DELETE requests to reqres.in
+- Reading and validating JSON responses
+- Writing test scripts in Postman (pm.test)
+- Organizing requests in collections
+- Using environment variables for base URL and tokens`
+      },
+      {
+        day: 14, title: 'Writing API Test Cases in Postman',
+        tags: ['api'],
+        task: 'Write automated test assertions inside Postman — like a real QA tester.',
+        site: 'https://reqres.in',
+        practice: 'In Postman, write 5 test scripts that verify: status code, response time, field values, data types, and error messages.',
+        chatgpt: `Teach me how to write API test cases and automated assertions in Postman.
+
+Use https://reqres.in as the practice API.
+
+Show me Postman test scripts (JavaScript code in the Tests tab) for:
+1. Verify status code is 200
+2. Verify response time is under 1000ms
+3. Verify response body has specific field: data.email exists
+4. Verify field value: data[0].id equals 1
+5. Verify data type: data is an array
+6. Verify error response: status 400 with error field
+
+Also show me:
+- How to write a test that FAILS intentionally (to practice)
+- How to chain requests — use token from Login response in next request
+- How to use Postman environments for different URLs (dev, staging, prod)`,
+        copilot: `Write comprehensive Postman test scripts for the reqres.in API.
+
+Create tests for:
+- Status code validation for all endpoints
+- Response body schema validation
+- Field existence and data type checks
+- Response time SLA assertions
+- Error response validation (400, 401, 404)
+- Token extraction and variable setting
+- Pre-request scripts for test setup`
+      },
+      {
+        day: 15, title: 'API Test Cases — Full Document',
+        tags: ['api', 'practice'],
+        task: 'Write a complete API test case document — like you would do at a real company.',
+        site: 'https://restful-booker.herokuapp.com',
+        practice: 'Write 15 API test cases for restful-booker.herokuapp.com covering: create booking, get booking, update, delete, auth.',
+        chatgpt: `Write a complete API test case document for https://restful-booker.herokuapp.com
+
+This is a hotel booking API. The API has these endpoints:
+- POST /auth — get a token
+- GET /booking — get all bookings
+- GET /booking/:id — get specific booking
+- POST /booking — create booking
+- PUT /booking/:id — update booking (needs auth token)
+- DELETE /booking/:id — delete booking (needs auth token)
+
+Write 15 test cases in table format:
+TC ID | Method | Endpoint | Test Scenario | Input Data | Expected Status | Expected Response | Pass/Fail
+
+Cover: positive cases, negative cases, auth required cases, invalid data cases.
+
+Make it look like a real company API test case document.`,
+        copilot: `Create a comprehensive API test plan and test cases for https://restful-booker.herokuapp.com.
+
+Deliverables:
+1. API test strategy (scope, approach, tools)
+2. Test case table with 15 cases
+3. Test data requirements
+4. Environment setup instructions
+5. Postman collection structure recommendation
+6. Defect examples that could be found in this API`
+      },
+      {
+        day: 16, title: 'API Bug Reports — Real Examples',
+        tags: ['api', 'practice'],
+        task: 'Learn how to write bug reports specifically for API bugs.',
+        site: 'https://reqres.in',
+        practice: 'Find 3 API bugs by testing edge cases. Write professional bug reports for each.',
+        chatgpt: `Teach me how to write professional bug reports for API bugs.
+
+An API bug report is different from a UI bug report. Show me:
+
+1. What fields an API bug report needs:
+   - Endpoint URL
+   - HTTP Method
+   - Request headers
+   - Request body (exact JSON)
+   - Expected status code & response
+   - Actual status code & response
+   - Environment
+
+2. Write 3 sample API bug reports:
+   Bug 1: API returns 200 instead of 404 for non-existent user
+   Bug 2: API accepts negative values in age field (should reject)
+   Bug 3: API response missing required field "created_at"
+
+3. How do I reproduce an API bug so the developer can fix it?
+4. What Postman evidence should I attach to the bug report?
+
+Make each bug report look exactly like what companies use in Jira.`,
+        copilot: `Create professional API bug report templates and examples for a QA engineer.
+
+Include:
+- API bug report template with all required fields
+- 3 complete example bug reports for common API issues
+- How to capture request/response evidence in Postman
+- Severity classification guide for API bugs
+- How to write clear reproduction steps for API bugs
+- Common API bugs checklist QA should always test`
+      },
+      {
+        day: 17, title: 'Complete API Testing — Week 3 Review',
+        tags: ['api', 'interview'],
+        task: 'Test your API knowledge with real interview questions.',
+        site: 'https://reqres.in',
+        practice: 'Answer 6 API testing interview questions. Practice explaining API concepts in simple words.',
+        chatgpt: `Give me an API Testing mock interview for a 3 year experience QA Engineer role.
+
+Ask me 6 questions ONE AT A TIME. Wait for each answer before asking the next.
+
+After each answer:
+- Score: X/10
+- Good points in my answer
+- What I missed
+- Perfect answer
+
+Questions:
+1. What is the difference between GET, POST, PUT, PATCH, DELETE?
+2. What is a REST API? Explain with a real example.
+3. What do you check when testing an API? (list all verification points)
+4. What is the difference between status codes 200, 201, 400, 401, 404, 500?
+5. How do you test an API that requires authentication?
+6. "The UI shows correct data but the API returns wrong data." How do you investigate and report this?
+
+Start with Question 1.`,
+        copilot: `Conduct a practical API testing skills assessment for a QA engineer.
+
+Format: ask a question, wait for answer, evaluate, then ask next.
+
+Topics:
+- REST API concepts and HTTP methods
+- Status code knowledge and validation
+- Authentication testing (Bearer token, API key)
+- Request/response validation techniques
+- API test case design
+- Postman practical knowledge
+- API bug identification and reporting`
+      }
+    ]
+  },
+  {
+    id: 'w4',
+    theme: 'wk-github',
+    tag: 'WEEK 4',
+    title: 'Build Your GitHub Portfolio',
+    tagClass: 'dtag-github',
+    days: [
+      {
+        day: 18, title: 'Set Up GitHub & First Repository',
+        tags: ['github'],
+        task: 'Create your GitHub profile and first QA project repository.',
+        site: 'https://github.com',
+        practice: 'Create GitHub account. Create repo "saucedemo-playwright-tests". Set up initial project structure.',
+        chatgpt: `Help me set up a professional QA engineer GitHub profile and project repository.
+
+1. What should my GitHub profile README say? (Write it for me — QA engineer, 3 years, knows Playwright, API testing, SQL)
+2. How to create a new repository for my QA project
+3. What should the repository README.md include?
+   - Project description
+   - Tech stack used
+   - How to install and run tests
+   - Test coverage summary table
+   - Screenshots of test reports
+4. How to push my local Playwright project to GitHub
+5. What makes a QA portfolio stand out to recruiters?
+
+Write the actual README.md content for my saucedemo Playwright project.`,
+        copilot: `Create a professional GitHub portfolio setup for a QA Automation Engineer.
+
+Generate:
+1. GitHub profile README.md with skills, tools, and projects section
+2. Repository README.md for a Playwright saucedemo test project
+3. .gitignore file for a Playwright Node.js project
+4. Folder structure documentation
+5. Badge suggestions (GitHub Actions status, test coverage)
+6. How to make the GitHub profile look impressive to recruiters`
+      },
+      {
+        day: 19, title: 'Build the Complete Project — Part 1',
+        tags: ['playwright', 'github'],
+        task: 'Build the complete test suite that will be your portfolio project.',
+        site: 'https://www.saucedemo.com',
+        practice: 'Write: LoginPage.js, InventoryPage.js, CartPage.js, login.spec.js with 4 tests. Push to GitHub.',
+        chatgpt: `I am building my QA portfolio project. Help me write the first half of my Playwright project for saucedemo.com.
+
+Write these files completely — production quality code:
+
+1. pages/LoginPage.js
+   - Constructor with all selectors
+   - login(username, password) method
+   - getErrorMessage() method
+   - isLoggedIn() method
+
+2. pages/InventoryPage.js
+   - All product-related selectors
+   - addProductToCart(productName) method
+   - getCartCount() method
+   - sortProducts(sortOption) method
+
+3. tests/login.spec.js
+   - 4 test cases (valid, invalid, empty, locked user)
+   - beforeEach for page navigation
+   - afterEach for screenshots
+
+Every line must have a comment. This is going on my GitHub.`,
+        copilot: `Complete the first phase of my QA portfolio project for saucedemo.com.
+
+Phase 1 deliverables:
+- LoginPage.js with full POM implementation
+- InventoryPage.js with product interaction methods
+- login.spec.js with 4 comprehensive test cases
+- Helper utilities for common assertions
+- JSDoc documentation for all methods
+- Git commit message suggestions`
+      },
+      {
+        day: 20, title: 'Build the Complete Project — Part 2',
+        tags: ['playwright', 'github'],
+        task: 'Complete the portfolio project with cart, checkout, and API tests.',
+        site: 'https://www.saucedemo.com',
+        practice: 'Write: CartPage.js, CheckoutPage.js, cart.spec.js, checkout.spec.js, api.spec.js. Add GitHub Actions workflow.',
+        chatgpt: `Continue helping me build my QA portfolio project for saucedemo.com.
+
+Write the second half:
+
+1. pages/CartPage.js
+   - All cart selectors
+   - removeItem(itemName) method
+   - getCartItems() method
+   - proceedToCheckout() method
+
+2. pages/CheckoutPage.js
+   - Checkout form selectors
+   - fillCheckoutForm(firstName, lastName, zip) method
+   - completeOrder() method
+   - getOrderConfirmation() method
+
+3. tests/cart.spec.js — 3 tests
+4. tests/checkout.spec.js — 3 tests
+5. .github/workflows/playwright.yml — CI/CD pipeline
+
+After this I will have a complete project to put on GitHub for interviews!`,
+        copilot: `Complete the second phase of my saucedemo Playwright portfolio project.
+
+Phase 2 deliverables:
+- CartPage.js and CheckoutPage.js with full POM
+- cart.spec.js with add, remove, and verify tests
+- checkout.spec.js with happy path and validation tests
+- api.spec.js testing a public API endpoint
+- GitHub Actions workflow that runs on every push
+- playwright.config.js with HTML reporter`
+      },
+      {
+        day: 21, title: 'Write a Killer README + LinkedIn Update',
+        tags: ['github', 'interview'],
+        task: 'Write README that makes recruiters want to call you. Update LinkedIn.',
+        site: 'https://linkedin.com',
+        practice: 'Write the README. Update LinkedIn About section. Add the GitHub project URL to your resume.',
+        chatgpt: `Help me write professional content for my job search as a QA Automation Engineer (3 years experience).
+
+1. Write a complete README.md for my GitHub project (saucedemo Playwright tests):
+   - Eye-catching project description
+   - Tech stack badges
+   - Test coverage table showing what's tested
+   - Installation and running instructions
+   - Screenshot placeholder section
+   - What I learned building this
+
+2. Write my LinkedIn "About" section (300 words) highlighting:
+   - Playwright automation skills
+   - API testing with Postman
+   - SQL knowledge for DB verification
+   - 3 years experience focus
+
+3. Write 5 resume bullet points under "QA Automation Engineer" experience
+
+Make everything sound confident and professional. This is what gets interviews.`,
+        copilot: `Create professional job-search materials for a QA Automation Engineer.
+
+Generate:
+1. GitHub repository README with all sections (badges, screenshots, usage)
+2. LinkedIn About section optimized for QA roles
+3. Resume bullet points using STAR format
+4. Skills section wording for resume
+5. Cover letter template for QA Automation Engineer roles
+6. Keywords to include (ATS optimization for QA job applications)`
+      }
+    ]
+  },
+  {
+    id: 'w56',
+    theme: 'wk-interview',
+    tag: 'WEEK 5–6',
+    title: 'Interview Confidence',
+    tagClass: 'dtag-interview',
+    days: [
+      {
+        day: 22, title: 'Tell Me About Yourself — Perfect Answer',
+        tags: ['interview'],
+        task: 'Craft your perfect 2-minute introduction that lands interviews.',
+        site: 'https://www.saucedemo.com',
+        practice: 'Write and practice your "Tell me about yourself" answer OUT LOUD 5 times.',
+        chatgpt: `Help me craft a perfect "Tell me about yourself" answer for QA Automation Engineer interviews.
+
+My background:
+- 3 years of experience in QA testing
+- Skills: Playwright, JavaScript, API testing with Postman, SQL
+- Worked on web application testing
+- Know manual testing, bug reporting, Agile/Scrum
+
+Write me:
+1. A 90-second "Tell me about yourself" answer
+2. A shorter 45-second version
+3. What NOT to say (common mistakes)
+4. How to end the answer to make the interviewer want to ask more
+
+Then give me 3 variations so I can pick the style I like best.
+Make it sound natural, not memorized.`,
+        copilot: `Craft interview introduction scripts for a QA Automation Engineer position.
+
+Create:
+- 90-second full introduction
+- 30-second elevator pitch
+- Key talking points to hit
+- Smooth transitions to technical skills
+- How to mention the GitHub portfolio naturally
+- Closing line that invites follow-up questions`
+      },
+      {
+        day: 23, title: 'Scenario Questions — Real Company Situations',
+        tags: ['interview'],
+        task: 'Practice the scenario questions that always come up in QA interviews.',
+        site: null,
+        practice: 'Answer 6 scenario questions. Time yourself — each answer should be 1-2 minutes.',
+        chatgpt: `Give me 6 real scenario-based QA interview questions. Ask them ONE AT A TIME and wait for my answer.
+
+After each answer:
+- Score: X/10
+- What was strong
+- What the interviewer REALLY wants to hear
+- Ideal answer using STAR format (Situation, Task, Action, Result)
+
+Scenarios:
+1. "Tell me about a bug you found that was critical. How did you handle it?"
+2. "Developer says your bug is not a bug, it's by design. What do you do?"
+3. "You have 200 test cases and 2 days to release. How do you prioritize?"
+4. "Your automated test was passing yesterday, failing today. Same code, same app. Why?"
+5. "You joined a new company. No test documentation exists. First week plan?"
+6. "The team wants to skip testing to meet a deadline. How do you respond?"
+
+Start with Scenario 1.`,
+        copilot: `Conduct a behavioral interview for a QA Automation Engineer using STAR method evaluation.
+
+Evaluate responses on:
+- Clarity and structure (STAR format)
+- Technical depth shown
+- Communication skills
+- Problem-solving approach
+- Team collaboration attitude
+- Leadership potential
+
+Give constructive feedback after each answer with specific improvement points.`
+      },
+      {
+        day: 24, title: 'Technical Deep Dive — Hard Questions',
+        tags: ['interview', 'playwright'],
+        task: 'Practice the technical questions that trip up most candidates.',
+        site: null,
+        practice: 'Answer 8 hard technical questions. Focus on giving specific, example-based answers.',
+        chatgpt: `Give me a hard technical QA interview — 3 year experience level. Ask ONE question at a time.
+
+These are the questions that most candidates struggle with:
+
+1. "What is the difference between smoke testing, sanity testing, and regression testing? Give a real example of when you'd use each."
+
+2. "Explain test pyramid. Why is it important for QA strategy?"
+
+3. "What is the difference between assertEqual, assertIn, assertTrue in testing?"
+
+4. "Your test suite takes 4 hours to run. How do you make it faster?"
+
+5. "What is a test fixture? Why use it instead of beforeEach?"
+
+6. "Explain what happens step by step when you run: await page.click('#submit')"
+
+7. "What is the difference between functional and non-functional testing?"
+
+8. "How do you measure test coverage? Is 100% coverage always good?"
+
+Wait for my answer. Then score and explain ideal answer.`,
+        copilot: `Technical interview for senior QA Automation Engineer focusing on deep knowledge.
+
+Topics to probe:
+- Testing principles and strategies
+- Playwright internals and best practices
+- Test design techniques (BVA, EP, decision tables)
+- Test metrics and reporting
+- Quality processes and QA strategy
+- Architecture of test frameworks`
+      },
+      {
+        day: 25, title: 'Salary Negotiation & Job Application',
+        tags: ['interview'],
+        task: 'Learn what salary to ask for and how to apply for QA jobs in India.',
+        site: 'https://www.naukri.com',
+        practice: 'Research 5 QA Automation Engineer job listings. Apply to 2 jobs today.',
+        chatgpt: `Help me with salary negotiation and job application strategy for QA Automation Engineer roles in India.
+
+1. What is the current salary range for QA Automation Engineer with 3 years experience in India? (Chennai/Salem area vs Bangalore/Hyderabad/Pune)
+
+2. What is the salary range for companies that use Playwright specifically?
+
+3. How do I answer "What is your expected CTC?"
+   - What to say if they ask first
+   - What to say if they give a range
+   - How to negotiate after an offer
+
+4. Best job platforms for QA roles in India (Naukri, LinkedIn, etc.)
+
+5. What keywords should I put in my resume to get noticed by HR?
+
+6. How to write a cold message to a hiring manager on LinkedIn
+
+Make it practical for someone in Tamil Nadu looking for QA roles.`,
+        copilot: `Career strategy guide for QA Automation Engineer job search in India.
+
+Cover:
+- Market salary data for Playwright/Selenium QA roles
+- Resume ATS optimization for Indian job market
+- LinkedIn profile optimization for QA roles
+- How to approach recruiters effectively
+- Common HR screening questions and answers
+- What to research before an interview
+- Questions to ask the interviewer`
+      },
+      {
+        day: 26, title: 'Full Mock Interview Round 1',
+        tags: ['interview'],
+        task: 'Complete HR + Technical round simulation. Get scored on everything.',
+        site: null,
+        practice: 'Do the full mock interview without stopping. Treat it like a real interview.',
+        chatgpt: `Conduct a FULL mock job interview for QA Automation Engineer (3 years experience). Make it feel real.
+
+ROUND 1 — HR SCREENING (5 min):
+- Tell me about yourself
+- Why are you looking for a change?
+- What is your notice period?
+- Expected CTC?
+
+ROUND 2 — TECHNICAL (20 min):
+- Walk me through your current project
+- Explain your Playwright framework architecture
+- What is POM? Show me with an example
+- How do you handle dynamic elements?
+- Difference between smoke and regression testing
+- How do you verify API responses?
+- SQL question: show a JOIN query for QA purpose
+
+ROUND 3 — PRACTICAL (10 min):
+"I will describe a feature. You tell me the test cases."
+Feature: A search box on an e-commerce site with autocomplete.
+
+Ask each question, wait for answer, give score + feedback.
+At end: Overall score, Hire/No-hire, Top 3 things to improve.`,
+        copilot: `Complete QA interview simulation for a senior automation engineer role.
+
+Structure:
+- HR screening questions
+- Technical depth questions  
+- Live coding challenge (describe what you'd write)
+- System design: "Design the test automation framework for a new project"
+- Team fit questions
+- Candidate's questions to interviewer
+
+Provide detailed scoring rubric and feedback after each section.`
+      },
+      {
+        day: 27, title: 'Full Mock Interview Round 2',
+        tags: ['interview'],
+        task: 'Second full mock — focus on weaknesses from Round 1.',
+        site: null,
+        practice: 'Do Round 2 mock. Focus on the areas you scored lowest in Round 1.',
+        chatgpt: `Give me a second full mock interview. This time focus on the areas most QA candidates fail.
+
+Focus areas:
+1. LIVE PROBLEM SOLVING: "I give you a website. You have 30 minutes. Show me your complete testing approach." Site: An online banking login page.
+
+2. ARCHITECTURE QUESTION: "Design a test automation framework from scratch for a team of 5 QA engineers. What would you include and why?"
+
+3. CONFLICT QUESTION: "Your manager wants to automate everything. A senior developer says automation is waste of time for your current project. You agree with the developer. How do you handle this?"
+
+4. TECHNICAL: "Your Playwright tests pass locally but fail in GitHub Actions CI/CD. Debug this with me step by step."
+
+5. GROWTH: "Where do you see QA moving in the next 3 years with AI tools?"
+
+Ask one at a time. Wait for my answer. Score and give full feedback.
+End with: "Are you ready to apply for jobs?" assessment.`,
+        copilot: `Advanced QA interview simulation focusing on strategic thinking and leadership.
+
+Probe for:
+- Test strategy decision-making
+- Framework design skills
+- Stakeholder management
+- Continuous improvement mindset
+- AI and emerging tools awareness
+- Mentoring and knowledge sharing ability
+- ROI thinking about automation investments`
+      },
+      {
+        day: 28, title: 'Top 50 QA Interview Q&A Cheat Sheet',
+        tags: ['interview', 'practice'],
+        task: 'Get your complete reference sheet of the most asked QA interview questions and answers.',
+        site: null,
+        practice: 'Read through all 50 Q&A. Mark the ones you are not confident about. Practice those 3 times.',
+        chatgpt: `Give me the top 50 most commonly asked QA Automation Engineer interview questions with concise, interview-ready answers.
+
+Format each as:
+Q: [Question]
+A: [Concise 2-3 sentence answer]
+
+Cover these categories (10 each):
+- Manual Testing fundamentals (Q1-10)
+- Bug reporting and life cycle (Q11-20)
+- Playwright and automation (Q21-30)
+- API testing (Q31-40)
+- Agile/Scrum for QA (Q41-50)
+
+Answers should be:
+- Concise — 2-3 sentences maximum
+- Specific — with real examples
+- Interview-ready — can say them out loud naturally
+
+This is my final revision cheat sheet before applying for jobs.`,
+        copilot: `Create a comprehensive QA interview preparation guide for 3 YOE Automation Engineer.
+
+Include:
+- 50 Q&A organized by topic
+- Red flag answers to avoid
+- Power phrases that impress interviewers
+- Technical terms to use naturally
+- Questions to ask the interviewer (shows preparation)
+- Post-interview follow-up email template`
+      },
+      {
+        day: 29, title: 'Apply to 5 Jobs + LinkedIn Outreach',
+        tags: ['interview', 'practice'],
+        task: 'Take action — apply to real jobs today.',
+        site: 'https://www.linkedin.com/jobs',
+        practice: 'Apply to 5 QA Automation Engineer jobs. Send 3 LinkedIn messages to QA hiring managers.',
+        chatgpt: `Help me take action on my QA job search today.
+
+1. Write me a cold LinkedIn message to send to a QA hiring manager (50 words max, get a response)
+
+2. Write a follow-up message if they don't reply in 1 week
+
+3. Write an email to apply for a QA job when there is no job posting (direct company outreach)
+
+4. What should I say in the "Cover Letter" field on Naukri.com? (3 paragraphs, 150 words)
+
+5. How should I describe my GitHub project on my resume and in interviews?
+
+6. If they ask "You only have personal projects, no company experience in automation" — how do I answer this confidently?
+
+Make all messages feel genuine, not copy-paste templates.`,
+        copilot: `Job application outreach templates for QA Automation Engineer.
+
+Create:
+- LinkedIn connection request message
+- LinkedIn follow-up message
+- Cold email to QA hiring manager
+- Naukri cover letter
+- Response to "We'll keep your resume on file"
+- Handling "You're overqualified/underqualified"
+- Thank you email after interview`
+      },
+      {
+        day: 30, title: '🏆 YOU ARE JOB READY — Final Checklist',
+        tags: ['interview', 'practice'],
+        task: 'Final review of everything. Make sure you are 100% ready.',
+        site: 'https://github.com',
+        practice: 'Go through every item in the final checklist. Fix any gaps. You are ready!',
+        chatgpt: `I have completed my 6-week QA job preparation. Do a final readiness assessment with me.
+
+Ask me one question from EACH of these areas and evaluate my readiness:
+
+1. Manual Testing — ask one core concept question
+2. Bug Reporting — ask me to write a quick bug report
+3. Playwright — ask a technical question
+4. API Testing — ask about testing an endpoint
+5. SQL — ask a QA-context SQL question
+6. GitHub Portfolio — ask me to walk you through my project
+7. Behavioral — ask a scenario question
+8. Salary — ask "What is your expected CTC?"
+
+After all 8 questions give me:
+- Final readiness score out of 100
+- Top 3 strengths I should highlight in interviews
+- Top 2 things to still improve
+- Final message: AM I READY TO APPLY FOR JOBS?
+
+Be honest. This is my final check before I start applying.`,
+        copilot: `Final QA career readiness assessment before job applications.
+
+Comprehensive review:
+- Technical skills inventory
+- Portfolio completeness check
+- Interview readiness score
+- Job search action plan
+- First 90 days in new QA role expectations
+- How to continue growing after getting the job
+- QA career progression path (QA → Senior QA → Lead QA → QA Manager)`
+      }
+    ]
+  }
+];
+
+// ── STATE ──
+let done = new Set(JSON.parse(localStorage.getItem('gap6w_done') || '[]'));
+
+function saveState() {
+  try { localStorage.setItem('gap6w_done', JSON.stringify([...done])); } catch(e) {}
+  updateStats();
+}
+
+function updateStats() {
+  const total = 30;
+  const completed = done.size;
+  const pct = Math.round((completed / total) * 100);
+  document.getElementById('daysCompleted').textContent = completed;
+  document.getElementById('pctStat').textContent = pct + '%';
+  document.getElementById('opFill').style.width = pct + '%';
+  document.getElementById('opPct').textContent = pct + '%';
+  document.getElementById('opDays').textContent = `${completed} / ${total} days`;
+
+  // streak
+  let streak = 0;
+  for (let i = 1; i <= 30; i++) {
+    if (done.has(i)) streak++;
+    else break;
+  }
+  document.getElementById('streakStat').textContent = streak;
+
+  // milestones (week completion = days 1-12, 13-17, 18-21, 22-30)
+  const w1done = [1,2,3,4,5,6,7,8,9,10,11,12].every(d => done.has(d));
+  const w3done = [13,14,15,16,17].every(d => done.has(d));
+  const w4done = [18,19,20,21].every(d => done.has(d));
+  const alldone = completed === 30;
+
+  if (w1done) document.getElementById('ms1').classList.add('achieved');
+  if (w3done) document.getElementById('ms2').classList.add('achieved');
+  if (w4done) document.getElementById('ms3').classList.add('achieved');
+  if (alldone) document.getElementById('ms4').classList.add('achieved');
+
+  // update week headers
+  weeks.forEach(w => {
+    const wDays = w.days.map(d => d.day);
+    const wDone = wDays.filter(d => done.has(d)).length;
+    const el = document.getElementById('wprog-' + w.id);
+    if (el) el.textContent = `${wDone}/${wDays.length} done`;
+  });
+}
+
+function toggleWeek(id) {
+  const block = document.getElementById('wblock-' + id);
+  block.classList.toggle('open');
+}
+
+function toggleDay(dayNum) {
+  const row = document.getElementById('drow-' + dayNum);
+  row.classList.toggle('expanded');
+  const btn = row.querySelector('.day-expand-btn');
+  btn.textContent = row.classList.contains('expanded') ? '▲ Hide' : '▼ Details';
+}
+
+function toggleDone(dayNum, e) {
+  e.stopPropagation();
+  if (done.has(dayNum)) {
+    done.delete(dayNum);
+  } else {
+    done.add(dayNum);
+    showNotif(`✅ Day ${dayNum} done! Keep going 🔥`);
+  }
+  const row = document.getElementById('drow-' + dayNum);
+  row.classList.toggle('done', done.has(dayNum));
+  const check = row.querySelector('.day-check');
+  check.textContent = done.has(dayNum) ? '✓' : '';
+  saveState();
+}
+
+function switchPromptTab(dayNum, type) {
+  const chatgpt = document.getElementById(`prompt-chatgpt-${dayNum}`);
+  const copilot = document.getElementById(`prompt-copilot-${dayNum}`);
+  const tabs = document.querySelectorAll(`.ptab-${dayNum}`);
+  tabs.forEach(t => t.classList.remove('active'));
+
+  if (type === 'chatgpt') {
+    chatgpt.style.display = 'block';
+    copilot.style.display = 'none';
+    document.getElementById(`ptab-cg-${dayNum}`).classList.add('active');
+  } else {
+    chatgpt.style.display = 'none';
+    copilot.style.display = 'block';
+    document.getElementById(`ptab-cp-${dayNum}`).classList.add('active');
+  }
+}
+
+function copyPrompt(dayNum, type) {
+  const el = document.getElementById(`prompt-${type}-${dayNum}`);
+  navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+    const btn = document.getElementById(`copybtn-${type}-${dayNum}`);
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copy';
+      btn.classList.remove('copied');
+    }, 2500);
+  });
+}
+
+function renderAll() {
+  const container = document.getElementById('weeksContainer');
+  container.innerHTML = '';
+
+  weeks.forEach(w => {
+    const block = document.createElement('div');
+    block.className = `week-block ${w.theme}`;
+    block.id = 'wblock-' + w.id;
+
+    const wDays = w.days.map(d => d.day);
+    const wDone = wDays.filter(d => done.has(d)).length;
+
+    block.innerHTML = `
+      <div class="week-header" onclick="toggleWeek('${w.id}')">
+        <div class="week-tag">${w.tag}</div>
+        <div class="week-title">${w.title}</div>
+        <div class="week-progress-text" id="wprog-${w.id}">${wDone}/${wDays.length} done</div>
+        <div class="week-chevron">▼</div>
+      </div>
+      <div class="week-days" id="wdays-${w.id}">
+        ${w.days.map(d => renderDay(d)).join('')}
+      </div>`;
+
+    container.appendChild(block);
+  });
+
+  // Open first week by default
+  document.getElementById('wblock-w1').classList.add('open');
+  updateStats();
+}
+
+function renderDay(d) {
+  const isDone = done.has(d.day);
+  const tagHTML = d.tags.map(t => `<span class="dtag dtag-${t}">${t}</span>`).join('');
+  const siteHTML = d.site ? `<a class="site-link" href="${d.site}" target="_blank">🌐 ${d.site.replace('https://','')}</a>` : '';
+
+  return `
+    <div class="day-row${isDone ? ' done' : ''}" id="drow-${d.day}">
+      <div class="day-top">
+        <div class="day-check" onclick="toggleDone(${d.day}, event)">${isDone ? '✓' : ''}</div>
+        <div class="day-info" onclick="toggleDay(${d.day})">
+          <div class="day-num">DAY ${String(d.day).padStart(2,'0')}</div>
+          <div class="day-title">${d.title}</div>
+          <div class="day-tags">${tagHTML}</div>
+        </div>
+        <button class="day-expand-btn" onclick="toggleDay(${d.day})">▼ Details</button>
+      </div>
+      <div class="day-detail" id="ddetail-${d.day}">
+        <div class="detail-grid">
+          <div class="detail-card">
+            <div class="detail-card-title">🎯 Today's Task</div>
+            <div class="detail-card-body">${d.task}</div>
+          </div>
+          <div class="detail-card">
+            <div class="detail-card-title">💻 Practice On</div>
+            <div class="detail-card-body">${d.practice}<br><br>${siteHTML}</div>
+          </div>
+        </div>
+        <div class="prompt-section">
+          <div class="prompt-section-title">// Ready-to-use Prompts</div>
+          <div class="prompt-tabs">
+            <button class="ptab ptab-${d.day} active" id="ptab-cg-${d.day}" onclick="switchPromptTab(${d.day},'chatgpt')">💬 ChatGPT</button>
+            <button class="ptab ptab-${d.day}" id="ptab-cp-${d.day}" onclick="switchPromptTab(${d.day},'copilot')">🤖 Copilot</button>
+          </div>
+          <div class="prompt-box" id="prompt-chatgpt-${d.day}">${d.chatgpt}</div>
+          <div class="prompt-box" id="prompt-copilot-${d.day}" style="display:none">${d.copilot}</div>
+          <div class="copy-row">
+            <button class="copy-btn" id="copybtn-chatgpt-${d.day}" onclick="copyPrompt(${d.day},'chatgpt')">📋 Copy</button>
+            <button class="copy-btn" id="copybtn-copilot-${d.day}" onclick="copyPrompt(${d.day},'copilot')" style="display:none">📋 Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+renderAll();
+</script>
+</body>
+</html>

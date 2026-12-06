@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JS Practice — QA Topic Selector</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --card: #111827;
+    --card2: #1a2235;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --accent4: #f59e0b;
+    --accent5: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.15));
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 24px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  /* Topic Grid */
+  .section-title {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  .topics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .topic-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(0,212,255,0.05));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .topic-card:hover { border-color: rgba(0,212,255,0.4); transform: translateY(-2px); }
+  .topic-card:hover::before { opacity: 1; }
+
+  .topic-card.selected {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  .topic-card.selected::before { opacity: 1; }
+
+  .topic-card.completed {
+    border-color: var(--accent3);
+    background: rgba(16,185,129,0.06);
+  }
+
+  .topic-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .topic-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .topic-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    flex: 1;
+  }
+
+  .topic-check {
+    font-size: 16px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .topic-card.selected .topic-check { opacity: 1; }
+  .topic-card.completed .topic-check { opacity: 1; color: var(--accent3); }
+
+  .topic-desc {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.5;
+  }
+
+  .topic-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* Options Panel */
+  .options-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .options-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .option-group {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .option-label {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .option-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .opt-btn {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .opt-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .opt-btn.active { background: rgba(0,212,255,0.1); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+  /* Generate Button */
+  .generate-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .generate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,212,255,0.3); }
+  .generate-btn:hover::before { opacity: 1; }
+  .generate-btn:active { transform: translateY(0); }
+  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Output */
+  .output-section {
+    display: none;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+
+  .output-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .copy-btn {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+
+  .copy-btn:hover { background: rgba(0,212,255,0.2); }
+  .copy-btn.copied { background: rgba(16,185,129,0.1); border-color: var(--accent3); color: var(--accent3); }
+
+  .prompt-box {
+    background: var(--code-bg);
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c9d1d9;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 500px;
+    overflow-y: auto;
+  }
+
+  .prompt-box::-webkit-scrollbar { width: 6px; }
+  .prompt-box::-webkit-scrollbar-track { background: transparent; }
+  .prompt-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Instructions box */
+  .instructions {
+    background: rgba(16,185,129,0.07);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 16px;
+  }
+
+  .instructions h4 {
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .instructions ol {
+    padding-left: 20px;
+  }
+
+  .instructions li {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.5;
+  }
+
+  .instructions li span { color: var(--text); }
+
+  /* Mark done button */
+  .mark-done-btn {
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--accent3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+
+  .mark-done-btn:hover { background: rgba(16,185,129,0.2); }
+
+  /* No selection warning */
+  .warning {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent4);
+    display: none;
+    margin-bottom: 16px;
+  }
+
+  /* Select all / clear */
+  .quick-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .quick-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .quick-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">// QA Automation Practice Tool</div>
+    <h1>JavaScript Topic<br/>Practice Generator</h1>
+    <p>Select topics → Generate prompt → Paste in ChatGPT</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar">
+    <span class="progress-label">TOPICS COMPLETED</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span class="progress-count" id="progressCount">0 / 13</span>
+  </div>
+
+  <!-- Topic Grid -->
+  <div class="section-title">// SELECT TOPICS TO PRACTICE</div>
+
+  <div class="quick-actions">
+    <button class="quick-btn" onclick="selectAll()">Select All</button>
+    <button class="quick-btn" onclick="clearAll()">Clear All</button>
+    <button class="quick-btn" onclick="selectWeak()">Select Not Done</button>
+  </div>
+
+  <div class="topics-grid" id="topicsGrid"></div>
+
+  <!-- Options -->
+  <div class="options-panel">
+    <div class="section-title" style="margin-bottom:20px">// PRACTICE OPTIONS</div>
+
+    <div class="options-row">
+      <div class="option-group">
+        <div class="option-label">Questions per topic</div>
+        <div class="option-buttons" id="qCountBtns">
+          <button class="opt-btn" onclick="setOpt('qCount','10',this)">10</button>
+          <button class="opt-btn active" onclick="setOpt('qCount','20',this)">20</button>
+          <button class="opt-btn" onclick="setOpt('qCount','30',this)">30</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">Difficulty</div>
+        <div class="option-buttons" id="diffBtns">
+          <button class="opt-btn" onclick="setOpt('diff','easy',this)">Easy Only</button>
+          <button class="opt-btn active" onclick="setOpt('diff','mixed',this)">Mixed</button>
+          <button class="opt-btn" onclick="setOpt('diff','hard',this)">Hard Only</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">Include Interview Explanation</div>
+        <div class="option-buttons" id="interviewBtns">
+          <button class="opt-btn active" onclick="setOpt('interview','yes',this)">Yes</button>
+          <button class="opt-btn" onclick="setOpt('interview','no',this)">No</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="options-row">
+      <div class="option-group">
+        <div class="option-label">Practice Site Context</div>
+        <div class="option-buttons" id="siteBtns">
+          <button class="opt-btn active" onclick="setOpt('site','saucedemo.com',this)">saucedemo.com</button>
+          <button class="opt-btn" onclick="setOpt('site','demoqa.com',this)">demoqa.com</button>
+          <button class="opt-btn" onclick="setOpt('site','reqres.in',this)">reqres.in</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-label">Include Script Explanation</div>
+        <div class="option-buttons" id="scriptBtns">
+          <button class="opt-btn active" onclick="setOpt('script','yes',this)">Yes</button>
+          <button class="opt-btn" onclick="setOpt('script','no',this)">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warning -->
+  <div class="warning" id="warning">⚠ Please select at least one topic before generating.</div>
+
+  <!-- Generate Button -->
+  <button class="generate-btn" onclick="generatePrompt()">
+    ⚡ Generate Practice Prompt
+  </button>
+
+  <!-- Output -->
+  <div class="output-section" id="outputSection">
+    <br/>
+    <div class="output-header">
+      <span class="output-title">// GENERATED PROMPT — READY TO COPY</span>
+      <div style="display:flex;gap:8px">
+        <button class="mark-done-btn" id="markDoneBtn" onclick="markSelectedDone()">✓ Mark as Done</button>
+        <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">Copy Prompt</button>
+      </div>
+    </div>
+    <div class="prompt-box" id="promptBox"></div>
+    <div class="instructions">
+      <h4>// How to use this prompt</h4>
+      <ol>
+        <li><span>Step 1:</span> Click "Copy Prompt" button above</li>
+        <li><span>Step 2:</span> Open ChatGPT → chatgpt.com or Copilot → copilot.microsoft.com</li>
+        <li><span>Step 3:</span> Paste the prompt and press Enter</li>
+        <li><span>Step 4:</span> Write your code answers in VS Code first, then paste in ChatGPT</li>
+        <li><span>Step 5:</span> After finishing all questions, come back and click "Mark as Done"</li>
+        <li><span>Step 6:</span> Select next topic and generate a new prompt!</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TOPICS = [
+  { id: 1, name: "Variables & Data Types", desc: "let, const, var, string, number, boolean", tag: "BEGINNER", color: "#00d4ff", bg: "rgba(0,212,255,0.1)", importance: "Foundation of all JS" },
+  { id: 2, name: "Functions & Arrow Functions", desc: "Regular functions, arrow functions, parameters, return", tag: "BEGINNER", color: "#00d4ff", bg: "rgba(0,212,255,0.1)", importance: "Reusable test actions" },
+  { id: 3, name: "Arrays & Basic Methods", desc: "Create arrays, push, pop, length, access elements", tag: "BEGINNER", color: "#00d4ff", bg: "rgba(0,212,255,0.1)", importance: "Store test data lists" },
+  { id: 4, name: "Objects & Destructuring", desc: "Create objects, access props, nested objects, spread", tag: "BEGINNER", color: "#00d4ff", bg: "rgba(0,212,255,0.1)", importance: "Store test configs" },
+  { id: 5, name: "If/Else & Conditions", desc: "if, else if, ternary operator, switch statements", tag: "ELEMENTARY", color: "#10b981", bg: "rgba(16,185,129,0.1)", importance: "Pass/Fail logic" },
+  { id: 6, name: "Loops", desc: "for, while, for...of, forEach iteration", tag: "ELEMENTARY", color: "#10b981", bg: "rgba(16,185,129,0.1)", importance: "Run tests for multiple users" },
+  { id: 7, name: "Async/Await & Promises", desc: "async functions, await keyword, Promises", tag: "MOST IMPORTANT", color: "#f59e0b", bg: "rgba(245,158,11,0.12)", importance: "Every Playwright line needs this" },
+  { id: 8, name: "Template Literals", desc: "Backtick strings, ${variables}, multi-line", tag: "ELEMENTARY", color: "#10b981", bg: "rgba(16,185,129,0.1)", importance: "Dynamic test logs" },
+  { id: 9, name: "Error Handling (try/catch)", desc: "try, catch, finally, throw, error messages", tag: "INTERMEDIATE", color: "#7c3aed", bg: "rgba(124,58,237,0.1)", importance: "Handle test failures gracefully" },
+  { id: 10, name: "String Methods", desc: "includes, trim, split, replace, toUpperCase", tag: "INTERMEDIATE", color: "#7c3aed", bg: "rgba(124,58,237,0.1)", importance: "Validate UI text in tests" },
+  { id: 11, name: "Advanced Array Methods", desc: "map, filter, find, findIndex, some, every", tag: "INTERMEDIATE", color: "#7c3aed", bg: "rgba(124,58,237,0.1)", importance: "Handle test data sets" },
+  { id: 12, name: "Import & Export (Modules)", desc: "export default, named exports, import statements", tag: "INTERMEDIATE", color: "#7c3aed", bg: "rgba(124,58,237,0.1)", importance: "Build POM structure" },
+  { id: 13, name: "Final Mini Project", desc: "Complete Playwright script combining ALL topics", tag: "FINAL PROJECT", color: "#ef4444", bg: "rgba(239,68,68,0.1)", importance: "Full Playwright test suite" },
+];
+
+let selected = new Set();
+let completed = new Set(JSON.parse(localStorage.getItem('completedTopics') || '[]'));
+let options = { qCount: '20', diff: 'mixed', interview: 'yes', site: 'saucedemo.com', script: 'yes' };
+let generatedPrompt = '';
+let lastSelectedForDone = [];
+
+function renderTopics() {
+  const grid = document.getElementById('topicsGrid');
+  grid.innerHTML = TOPICS.map(t => `
+    <div class="topic-card ${selected.has(t.id)?'selected':''} ${completed.has(t.id)?'completed':''}"
+         onclick="toggleTopic(${t.id})" id="topic-${t.id}">
+      <div class="topic-header">
+        <div class="topic-num" style="background:${t.bg};color:${t.color}">${t.id}</div>
+        <div class="topic-name">${t.name}</div>
+        <div class="topic-check">${completed.has(t.id)?'✓':'✓'}</div>
+      </div>
+      <div class="topic-desc">${t.desc}</div>
+      <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+        <span class="topic-tag" style="background:${t.bg};color:${t.color}">${t.tag}</span>
+        ${completed.has(t.id) ? '<span style="font-size:11px;color:#10b981;font-family:JetBrains Mono,monospace">✓ DONE</span>' : ''}
+      </div>
+    </div>
+  `).join('');
+  updateProgress();
+}
+
+function toggleTopic(id) {
+  if (selected.has(id)) selected.delete(id);
+  else selected.add(id);
+  renderTopics();
+}
+
+function selectAll() { TOPICS.forEach(t => selected.add(t.id)); renderTopics(); }
+function clearAll() { selected.clear(); renderTopics(); }
+function selectWeak() {
+  selected.clear();
+  TOPICS.forEach(t => { if (!completed.has(t.id)) selected.add(t.id); });
+  renderTopics();
+}
+
+function setOpt(key, val, btn) {
+  options[key] = val;
+  btn.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function updateProgress() {
+  const count = completed.size;
+  const total = TOPICS.length;
+  const pct = (count / total) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = `${count} / ${total}`;
+}
+
+function markSelectedDone() {
+  lastSelectedForDone.forEach(id => completed.add(id));
+  localStorage.setItem('completedTopics', JSON.stringify([...completed]));
+  renderTopics();
+  document.getElementById('markDoneBtn').textContent = '✓ Marked Done!';
+  setTimeout(() => { document.getElementById('markDoneBtn').textContent = '✓ Mark as Done'; }, 2000);
+}
+
+function generatePrompt() {
+  if (selected.size === 0) {
+    document.getElementById('warning').style.display = 'block';
+    setTimeout(() => document.getElementById('warning').style.display = 'none', 3000);
+    return;
+  }
+
+  lastSelectedForDone = [...selected];
+  const selectedTopics = TOPICS.filter(t => selected.has(t.id));
+  const { qCount, diff, interview, site, script } = options;
+
+  const diffText = diff === 'easy' ? `Q1-Q${Math.floor(qCount/2)}   → Easy questions only`
+    : diff === 'hard' ? `Q1-Q${Math.floor(qCount/2)}   → Medium questions\nQ${Math.floor(qCount/2)+1}-Q${qCount}  → Hard questions`
+    : `Q1-Q${Math.ceil(qCount*0.25)}   → Very Easy\nQ${Math.ceil(qCount*0.25)+1}-Q${Math.ceil(qCount*0.5)}  → Easy\nQ${Math.ceil(qCount*0.5)+1}-Q${Math.ceil(qCount*0.75)}  → Medium\nQ${Math.ceil(qCount*0.75)+1}-Q${qCount}  → Hard`;
+
+  const interviewBlock = interview === 'yes' ? `
+FOR EVERY TOPIC — BEFORE STARTING QUESTIONS:
+Give me these 4 things:
+
+1. WHAT IS THIS TOPIC?
+   → Explain in 3 simple sentences
+   → No technical jargon
+   → Like explaining to a complete beginner
+
+2. WHY DO WE USE THIS IN QA / PLAYWRIGHT?
+   → Real reason QA testers need this
+   → What happens in Playwright without this knowledge
+   → One real ${site} example
+
+3. SIMPLE EXAMPLE SCRIPT:
+   → Small working code example
+   → Comment on EVERY single line
+   → Explain what each line does
+
+4. INTERVIEW EXPLANATION:
+   → Exact words to say in an interview
+   → "If interviewer asks: What is [topic]? Say this:"
+   → Under 4 sentences — clear and confident
+` : `
+FOR EVERY TOPIC — BEFORE STARTING QUESTIONS:
+Show me a simple code example with comments on every line.
+`;
+
+  const scriptBlock = script === 'yes' ? `
+SCRIPT CHECKING RULES:
+After I write each script:
+→ Check my code LINE BY LINE
+→ Tell me exactly what is CORRECT
+→ Tell me exactly what is WRONG
+→ Show me the CORRECTED VERSION with comments on every line
+→ Explain WHY it was wrong in simple words
+→ Show how this connects to real Playwright usage on ${site}
+` : `
+SCRIPT CHECKING RULES:
+After I write each script:
+→ Tell me what is correct
+→ Tell me what is wrong
+→ Show corrected version
+`;
+
+  const topicsText = selectedTopics.map((t, i) => {
+    if (t.id === 13) {
+      return `
+─────────────────────────────────
+TOPIC ${i+1} — ${t.name.toUpperCase()}
+
+Before starting:
+- Explain how ALL previous topics work together in one Playwright script
+- Show the complete folder structure of the project
+- Explain every single line of the final script with comments
+
+Then ask me to write a complete Playwright script:
+
+Project: Complete Login + Add to Cart + Checkout test
+Website: ${site}
+
+Script must use ALL of these:
+✅ Variables (const, let) for test data
+✅ Functions / Arrow functions for reusable actions
+✅ Objects for storing user data and config
+✅ Async/Await for all Playwright steps
+✅ Try/Catch for error handling
+✅ Template literals for console logging
+✅ Arrays for multiple test users
+✅ If/Else for pass/fail conditions
+✅ Loops for running multiple users
+✅ String methods for text validation
+✅ Import/Export for POM structure
+
+Check my final script:
+→ Line by line review
+→ What is correct
+→ What is wrong
+→ Full corrected version with comments on every line
+→ Interview explanation of the complete script
+`;
+    }
+    return `
+─────────────────────────────────
+TOPIC ${i+1} — ${t.name.toUpperCase()}
+Context: ${t.importance}
+
+${diffText}
+
+All ${qCount} questions must use ${site} as the context.
+`;
+  }).join('');
+
+  generatedPrompt = `Act as a JavaScript tutor for a QA Automation Engineer learning Playwright.
+
+I have selected these topics to practice:
+${selectedTopics.map((t,i) => `${i+1}. ${t.name}`).join('\n')}
+
+GLOBAL RULES:
+→ Cover selected topics IN ORDER
+→ ${qCount} questions per topic
+→ Ask ONE question at a time
+→ Wait for my code before asking next question
+→ All examples must use ${site}
+→ After EVERY answer: correct mistakes + connect to Playwright usage
+→ NEVER skip topic introduction
+${interviewBlock}
+${scriptBlock}
+TOPICS:
+${topicsText}
+
+─────────────────────────────────
+Start with Topic 1 introduction first, then Question 1.`;
+
+  document.getElementById('promptBox').textContent = generatedPrompt;
+  document.getElementById('outputSection').style.display = 'block';
+  document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('copyBtn').textContent = 'Copy Prompt';
+  document.getElementById('copyBtn').classList.remove('copied');
+}
+
+function copyPrompt() {
+  navigator.clipboard.writeText(generatedPrompt).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Prompt'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+// Init
+renderTopics();
+</script>
+</body>
+</html>

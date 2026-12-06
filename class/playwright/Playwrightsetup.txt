@@ -1,0 +1,24 @@
+Open the Official website of playwright through the terminal we can download ==>  npm init playwright@latest ==> this will help to download the latest version of paywright
+instead of @latest==> we can set the specific version of playwright
+
+
+for open the folder we can use cmd / Vs code editor will provide the inbuilt terminal  ===> open the terminal copy the npm code******* npm init playwright@latest******* before downloading it will ask some qus
+
+by default playwright has its own browser
+
+
+
+Structure of playwright
+1.node_Modules ===> as long as installed the playwright , all playwright modules will be part of the node_Module
+2.Tests==> deafault folder ==> where all the folder will be created here
+3.some more configuration files has been created
+4.playwright.js===>this is the file will manage the project configuration basically
+testDir ==> all the tests are created in the Test folder
+Fully parallel ==> by default the playwright will work in the parallel mode 
+if iit is false ==> all those will run in the UI mode  
+
+Webkit===> safari for mac users
+
+package.json ===> it is like a pom.xml file in maven project ==> so here we can specify a dependency modules ==> this is the file of project mgmt file in the node js project
+
+To find the current version playwright ===> npm playwright -v 

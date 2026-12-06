@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript for QA Testers</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;600;700;900&family=Unbounded:wght@400;700;900&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3d;
+  --text: #e8e8f0;
+  --muted: #666680;
+  --green: #00ff88;
+  --blue: #4488ff;
+  --orange: #ff8844;
+  --pink: #ff44aa;
+  --yellow: #ffdd44;
+  --red: #ff4455;
+  --purple: #aa44ff;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inconsolata', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* animated grid bg */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(68,136,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(68,136,255,0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 16px 60px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 32px;
+  padding: 28px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: 'JS';
+  position: absolute;
+  right: -10px;
+  top: -20px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 120px;
+  font-weight: 900;
+  color: rgba(68,136,255,0.05);
+  pointer-events: none;
+  line-height: 1;
+}
+
+.header-left {}
+
+.kicker {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kicker::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--blue);
+}
+
+h1 {
+  font-family: 'Unbounded', sans-serif;
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin-bottom: 8px;
+}
+
+h1 span { color: var(--green); }
+
+.sub {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  max-width: 420px;
+}
+
+/* XP counter */
+.xp-box {
+  text-align: center;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 24px;
+  min-width: 140px;
+}
+
+.xp-num {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--yellow);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.xp-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── PROGRESS STRIP ── */
+.progress-strip {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.prog-dot {
+  width: 32px; height: 8px;
+  border-radius: 100px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  transition: background 0.3s;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.prog-dot.done { background: var(--green); border-color: var(--green); }
+.prog-dot.active { background: var(--blue); border-color: var(--blue); animation: pulse 1.5s ease infinite; }
+
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:0.5; }
+}
+
+/* ── LESSON LAYOUT ── */
+.lesson-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .lesson-layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  position: sticky;
+  top: 16px;
+}
+
+.sidebar-title {
+  padding: 14px 16px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+
+.lesson-nav-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.lesson-nav-item:last-child { border-bottom: none; }
+.lesson-nav-item:hover { background: var(--surface2); }
+.lesson-nav-item.active { background: rgba(68,136,255,0.1); border-left: 3px solid var(--blue); }
+.lesson-nav-item.completed { color: var(--green); }
+
+.nav-num {
+  font-size: 10px;
+  color: var(--muted);
+  min-width: 24px;
+  font-family: 'Inconsolata', monospace;
+}
+
+.nav-check { margin-left: auto; font-size: 12px; }
+
+/* Main lesson panel */
+.lesson-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.lesson-topbar {
+  background: var(--surface2);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lesson-badge {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 100px;
+  border: 1px solid;
+}
+
+.badge-vars { color: var(--green); border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.08); }
+.badge-funcs { color: var(--blue); border-color: rgba(68,136,255,0.3); background: rgba(68,136,255,0.08); }
+.badge-conditions { color: var(--orange); border-color: rgba(255,136,68,0.3); background: rgba(255,136,68,0.08); }
+.badge-arrays { color: var(--pink); border-color: rgba(255,68,170,0.3); background: rgba(255,68,170,0.08); }
+.badge-async { color: var(--yellow); border-color: rgba(255,221,68,0.3); background: rgba(255,221,68,0.08); }
+.badge-dom { color: var(--purple); border-color: rgba(170,68,255,0.3); background: rgba(170,68,255,0.08); }
+.badge-playwright { color: var(--green); border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.08); }
+.badge-challenge { color: var(--red); border-color: rgba(255,68,85,0.3); background: rgba(255,68,85,0.08); }
+
+.lesson-title-bar {
+  font-family: 'Unbounded', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.lesson-xp-chip {
+  font-size: 12px;
+  color: var(--yellow);
+  background: rgba(255,221,68,0.1);
+  border: 1px solid rgba(255,221,68,0.2);
+  padding: 3px 12px;
+  border-radius: 100px;
+}
+
+/* Lesson content */
+.lesson-content {
+  padding: 24px;
+}
+
+.lesson-intro {
+  background: var(--surface2);
+  border-left: 3px solid var(--blue);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #c8c8e0;
+}
+
+.lesson-intro strong { color: var(--blue); }
+
+/* Code explanation block */
+.code-explain {
+  margin-bottom: 20px;
+}
+
+.explain-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+/* Syntax-highlighted code display */
+.code-display {
+  background: #060810;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px;
+  font-size: 13px;
+  line-height: 2;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.code-display::before {
+  content: 'EXAMPLE';
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.c-kw { color: var(--purple); }       /* keywords: let, const, async, await */
+.c-fn { color: var(--blue); }         /* function names */
+.c-str { color: var(--orange); }      /* strings */
+.c-num { color: var(--green); }       /* numbers */
+.c-cmt { color: #444460; font-style: italic; } /* comments */
+.c-var { color: var(--text); }        /* variables */
+.c-op { color: var(--pink); }         /* operators */
+.c-bool { color: var(--yellow); }     /* true/false */
+.c-prop { color: #88ccff; }           /* .properties */
+
+/* QA connection box */
+.qa-connection {
+  background: rgba(0,255,136,0.05);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.qa-connection-title {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+/* Code editor */
+.editor-section { margin-bottom: 20px; }
+
+.editor-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.editor-label span { color: var(--orange); }
+
+textarea.code-editor {
+  width: 100%;
+  background: #060810;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Inconsolata', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  padding: 16px;
+  resize: vertical;
+  min-height: 140px;
+  outline: none;
+  transition: border-color 0.2s;
+  tab-size: 2;
+}
+
+textarea.code-editor:focus { border-color: var(--blue); }
+
+/* Run button + output */
+.run-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.run-btn {
+  background: var(--green);
+  color: #000;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+
+.run-btn:hover { transform: scale(1.04); box-shadow: 0 4px 16px rgba(0,255,136,0.3); }
+
+.hint-btn {
+  background: none;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-family: 'Inconsolata', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.hint-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+.reset-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-family: 'Inconsolata', monospace;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: auto;
+}
+
+.reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+/* Output console */
+.output-console {
+  background: #030508;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 80px;
+}
+
+.console-header {
+  background: var(--surface2);
+  padding: 8px 14px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.console-dot { width:8px; height:8px; border-radius:50%; }
+
+.console-body {
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.8;
+  min-height: 60px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.console-body.pass { color: var(--green); }
+.console-body.fail { color: var(--red); }
+.console-body.info { color: var(--blue); }
+.console-body.warn { color: var(--yellow); }
+
+/* Task description */
+.task-box {
+  background: rgba(255,136,68,0.06);
+  border: 1px solid rgba(255,136,68,0.25);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+
+.task-title {
+  color: var(--orange);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.task-body {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #d0c8c0;
+}
+
+.task-body code {
+  background: rgba(255,136,68,0.1);
+  color: var(--orange);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+/* Nav buttons */
+.nav-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.nav-prev {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-family: 'Inconsolata', monospace;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-prev:hover { border-color: var(--text); color: var(--text); }
+
+.nav-next {
+  background: var(--blue);
+  border: none;
+  color: white;
+  padding: 10px 28px;
+  border-radius: 6px;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: auto;
+  letter-spacing: 1px;
+}
+
+.nav-next:hover { transform: translateX(2px); box-shadow: 0 4px 16px rgba(68,136,255,0.3); }
+.nav-next:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+/* Result feedback */
+.result-feedback {
+  display: none;
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.result-feedback.pass {
+  display: block;
+  background: rgba(0,255,136,0.08);
+  border: 1px solid rgba(0,255,136,0.3);
+  color: var(--green);
+}
+
+.result-feedback.fail {
+  display: block;
+  background: rgba(255,68,85,0.08);
+  border: 1px solid rgba(255,68,85,0.3);
+  color: #ff8899;
+}
+
+/* AI feedback */
+.ai-feedback-section {
+  margin-top: 16px;
+  display: none;
+}
+
+.ai-feedback-section.visible { display: block; }
+
+.ai-loading {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--muted); padding: 12px 0;
+}
+
+.spinner {
+  width:16px; height:16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ai-feedback-box {
+  background: rgba(68,136,255,0.05);
+  border: 1px solid rgba(68,136,255,0.2);
+  border-radius: 8px;
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.8;
+  display: none;
+  white-space: pre-wrap;
+}
+
+.ai-feedback-box.visible { display: block; }
+
+/* notif */
+.notif {
+  position: fixed; bottom:24px; right:24px;
+  background: var(--green); color: #000;
+  padding: 12px 20px; border-radius: 8px;
+  font-weight: 700; font-size: 13px;
+  z-index: 999;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s;
+  font-family: 'Unbounded', sans-serif;
+}
+
+.notif.show { transform: translateY(0); opacity: 1; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="kicker">QA Learning Path</div>
+      <h1>JavaScript for<br><span>QA Testers</span></h1>
+      <p class="sub">Learn only the JS you actually need for testing. Every lesson connects directly to real QA work.</p>
+    </div>
+    <div class="xp-box">
+      <div class="xp-num" id="xpDisplay">0</div>
+      <div class="xp-label">⭐ Total XP</div>
+    </div>
+  </div>
+
+  <!-- Progress dots -->
+  <div class="progress-strip" id="progressStrip"></div>
+
+  <!-- Layout -->
+  <div class="lesson-layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-title">// Lessons</div>
+      <div id="lessonNav"></div>
+    </div>
+
+    <!-- Main lesson -->
+    <div class="lesson-panel">
+      <div class="lesson-topbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="lesson-badge" id="lessonBadge">badge</div>
+          <div class="lesson-title-bar" id="lessonTitleBar">title</div>
+        </div>
+        <div class="lesson-xp-chip" id="lessonXpChip">+XP</div>
+      </div>
+      <div class="lesson-content" id="lessonContent"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ── LESSON DATA ──
+const lessons = [
+  {
+    id: 1,
+    title: "Variables — Storing Test Data",
+    badge: "badge-vars",
+    badgeLabel: "VARIABLES",
+    xp: 20,
+    intro: `In JavaScript, <strong>variables</strong> store data. As a QA tester you will use variables to store usernames, passwords, URLs, and expected results in your Playwright tests.`,
+    example: `<span class="c-cmt">// Three ways to store data in JavaScript</span>
+<span class="c-kw">let</span> <span class="c-var">username</span> <span class="c-op">=</span> <span class="c-str">'standard_user'</span>;     <span class="c-cmt">// can be changed later</span>
+<span class="c-kw">const</span> <span class="c-var">password</span> <span class="c-op">=</span> <span class="c-str">'secret_sauce'</span>;   <span class="c-cmt">// cannot be changed</span>
+<span class="c-kw">const</span> <span class="c-var">siteUrl</span> <span class="c-op">=</span> <span class="c-str">'https://www.saucedemo.com'</span>;
+
+<span class="c-cmt">// Variables can hold different types of data</span>
+<span class="c-kw">let</span> <span class="c-var">testName</span> <span class="c-op">=</span> <span class="c-str">'Login Test'</span>;     <span class="c-cmt">// text (string)</span>
+<span class="c-kw">let</span> <span class="c-var">cartCount</span> <span class="c-op">=</span> <span class="c-num">3</span>;              <span class="c-cmt">// number</span>
+<span class="c-kw">let</span> <span class="c-var">isLoggedIn</span> <span class="c-op">=</span> <span class="c-bool">false</span>;        <span class="c-cmt">// true or false (boolean)</span>
+
+<span class="c-cmt">// Print to console (like console.log in browser DevTools)</span>
+console.<span class="c-fn">log</span>(username);   <span class="c-cmt">// Output: standard_user</span>
+console.<span class="c-fn">log</span>(cartCount);  <span class="c-cmt">// Output: 3</span>`,
+    qaConnection: `🧪 In Playwright tests you use <code>const</code> for URLs and credentials that never change, and <code>let</code> for values like cart count that change during the test. Using variables means you only need to update a value in ONE place instead of searching through all your test files.`,
+    task: `Write 3 variables for a QA test:
+1. A variable called <code>testSite</code> storing the URL <code>'https://demoqa.com'</code>
+2. A variable called <code>maxItems</code> storing the number <code>10</code>
+3. A variable called <code>isTestPassed</code> storing <code>true</code>
+Then use <code>console.log()</code> to print all three.`,
+    starterCode: `// Write your 3 variables here
+// Tip: use const for things that don't change, let for things that do
+
+`,
+    solution: `const testSite = 'https://demoqa.com';\nconst maxItems = 10;\nlet isTestPassed = true;\nconsole.log(testSite);\nconsole.log(maxItems);\nconsole.log(isTestPassed);`,
+    checkFn: (code, output) => {
+      return output.includes('https://demoqa.com') && output.includes('10') && output.includes('true');
+    }
+  },
+  {
+    id: 2,
+    title: "Functions — Reusable Test Actions",
+    badge: "badge-funcs",
+    badgeLabel: "FUNCTIONS",
+    xp: 25,
+    intro: `<strong>Functions</strong> are reusable blocks of code. In QA testing, you write functions for actions you do repeatedly — like logging in, adding to cart, or checking error messages. Instead of writing the same steps in every test, you write a function once and call it anywhere.`,
+    example: `<span class="c-cmt">// A function that does the login steps</span>
+<span class="c-kw">function</span> <span class="c-fn">loginUser</span>(username, password) {
+  console.<span class="c-fn">log</span>(<span class="c-str">'Filling username: '</span> <span class="c-op">+</span> username);
+  console.<span class="c-fn">log</span>(<span class="c-str">'Filling password: '</span> <span class="c-op">+</span> password);
+  console.<span class="c-fn">log</span>(<span class="c-str">'Clicking login button...'</span>);
+  <span class="c-kw">return</span> <span class="c-str">'Login attempted for: '</span> <span class="c-op">+</span> username;
+}
+
+<span class="c-cmt">// Call the function — reuse it for different users!</span>
+<span class="c-kw">let</span> <span class="c-var">result1</span> <span class="c-op">=</span> <span class="c-fn">loginUser</span>(<span class="c-str">'standard_user'</span>, <span class="c-str">'secret_sauce'</span>);
+<span class="c-kw">let</span> <span class="c-var">result2</span> <span class="c-op">=</span> <span class="c-fn">loginUser</span>(<span class="c-str">'locked_out_user'</span>, <span class="c-str">'secret_sauce'</span>);
+
+console.<span class="c-fn">log</span>(result1);
+console.<span class="c-fn">log</span>(result2);`,
+    qaConnection: `🧪 In real Playwright tests, you write functions like <code>loginUser(page, username, password)</code> that you call at the start of every test that needs login. If the login process changes (new button ID, new URL), you only update the function — all your tests automatically work again!`,
+    task: `Write a function called <code>checkBug</code> that takes two parameters: <code>expected</code> and <code>actual</code>.
+Inside the function, print: <code>"Expected: [expected value]"</code> and <code>"Actual: [actual value]"</code>
+Then call it twice:
+- <code>checkBug('Cart count: 1', 'Cart count: 0')</code>
+- <code>checkBug('Error message visible', 'Error message visible')</code>`,
+    starterCode: `// Write your checkBug function here
+
+`,
+    solution: `function checkBug(expected, actual) {\n  console.log('Expected: ' + expected);\n  console.log('Actual: ' + actual);\n}\ncheckBug('Cart count: 1', 'Cart count: 0');\ncheckBug('Error message visible', 'Error message visible');`,
+    checkFn: (code, output) => {
+      return output.includes('Expected:') && output.includes('Actual:') && output.includes('Cart count');
+    }
+  },
+  {
+    id: 3,
+    title: "If/Else — Pass or Fail Logic",
+    badge: "badge-conditions",
+    badgeLabel: "CONDITIONS",
+    xp: 25,
+    intro: `<strong>If/Else</strong> lets your code make decisions. In QA testing, you constantly compare <em>expected</em> vs <em>actual</em> results. If they match → PASS. If they don't → FAIL. This is the core logic of every automated test assertion.`,
+    example: `<span class="c-cmt">// Check if login was successful</span>
+<span class="c-kw">let</span> <span class="c-var">currentUrl</span> <span class="c-op">=</span> <span class="c-str">'https://saucedemo.com/inventory.html'</span>;
+<span class="c-kw">let</span> <span class="c-var">expectedUrl</span> <span class="c-op">=</span> <span class="c-str">'https://saucedemo.com/inventory.html'</span>;
+
+<span class="c-kw">if</span> (currentUrl <span class="c-op">===</span> expectedUrl) {
+  console.<span class="c-fn">log</span>(<span class="c-str">'✅ PASS — Login redirected correctly'</span>);
+} <span class="c-kw">else</span> {
+  console.<span class="c-fn">log</span>(<span class="c-str">'❌ FAIL — Wrong URL after login'</span>);
+  console.<span class="c-fn">log</span>(<span class="c-str">'Expected: '</span> <span class="c-op">+</span> expectedUrl);
+  console.<span class="c-fn">log</span>(<span class="c-str">'Actual: '</span> <span class="c-op">+</span> currentUrl);
+}
+
+<span class="c-cmt">// Check cart count</span>
+<span class="c-kw">let</span> <span class="c-var">cartCount</span> <span class="c-op">=</span> <span class="c-num">0</span>;
+<span class="c-kw">if</span> (cartCount <span class="c-op">===</span> <span class="c-num">1</span>) {
+  console.<span class="c-fn">log</span>(<span class="c-str">'✅ PASS — Cart updated'</span>);
+} <span class="c-kw">else</span> {
+  console.<span class="c-fn">log</span>(<span class="c-str">'❌ FAIL — Cart count is '</span> <span class="c-op">+</span> cartCount <span class="c-op">+</span> <span class="c-str">', expected 1'</span>);
+}`,
+    qaConnection: `🧪 Every Playwright <code>expect()</code> assertion uses this same logic under the hood. When you write <code>await expect(page).toHaveURL('/inventory')</code>, Playwright checks: if actual URL === expected URL → pass, else → fail and show error. Understanding if/else helps you debug WHY tests fail.`,
+    task: `Write a function called <code>assertEqual</code> that takes <code>expected</code> and <code>actual</code> as parameters.
+If they are equal (use <code>===</code>), print: <code>"✅ PASS"</code>
+If not equal, print: <code>"❌ FAIL - Expected: X, Actual: Y"</code>
+
+Then test it with:
+- <code>assertEqual(200, 200)</code> → should PASS
+- <code>assertEqual('Login', 'Register')</code> → should FAIL
+- <code>assertEqual(true, false)</code> → should FAIL`,
+    starterCode: `// Write your assertEqual function here
+// Hint: use if (expected === actual) { ... } else { ... }
+
+`,
+    solution: `function assertEqual(expected, actual) {\n  if (expected === actual) {\n    console.log('✅ PASS');\n  } else {\n    console.log('❌ FAIL - Expected: ' + expected + ', Actual: ' + actual);\n  }\n}\nassertEqual(200, 200);\nassertEqual('Login', 'Register');\nassertEqual(true, false);`,
+    checkFn: (code, output) => {
+      return output.includes('✅ PASS') && output.includes('❌ FAIL');
+    }
+  },
+  {
+    id: 4,
+    title: "Arrays — Lists of Test Data",
+    badge: "badge-arrays",
+    badgeLabel: "ARRAYS",
+    xp: 30,
+    intro: `<strong>Arrays</strong> are lists. QA testers use arrays to store lists of test users, test URLs, test inputs, and expected results. Instead of writing separate tests for each user, you loop through an array and test all of them automatically.`,
+    example: `<span class="c-cmt">// Array of test users to test login</span>
+<span class="c-kw">const</span> <span class="c-var">testUsers</span> <span class="c-op">=</span> [
+  <span class="c-str">'standard_user'</span>,
+  <span class="c-str">'locked_out_user'</span>,
+  <span class="c-str">'problem_user'</span>
+];
+
+<span class="c-cmt">// Access individual items (starts at index 0!)</span>
+console.<span class="c-fn">log</span>(testUsers[<span class="c-num">0</span>]);  <span class="c-cmt">// standard_user</span>
+console.<span class="c-fn">log</span>(testUsers[<span class="c-num">1</span>]);  <span class="c-cmt">// locked_out_user</span>
+console.<span class="c-fn">log</span>(testUsers.<span class="c-prop">length</span>); <span class="c-cmt">// 3</span>
+
+<span class="c-cmt">// Loop through array — test ALL users automatically</span>
+<span class="c-kw">for</span> (<span class="c-kw">let</span> <span class="c-var">i</span> <span class="c-op">=</span> <span class="c-num">0</span>; i <span class="c-op">&lt;</span> testUsers.<span class="c-prop">length</span>; i<span class="c-op">++</span>) {
+  console.<span class="c-fn">log</span>(<span class="c-str">'Testing login for: '</span> <span class="c-op">+</span> testUsers[i]);
+}
+
+<span class="c-cmt">// Cleaner way — forEach loop</span>
+testUsers.<span class="c-fn">forEach</span>(<span class="c-kw">function</span>(user) {
+  console.<span class="c-fn">log</span>(<span class="c-str">'Running test for user: '</span> <span class="c-op">+</span> user);
+});`,
+    qaConnection: `🧪 In Playwright, you use arrays for data-driven testing. Instead of copy-pasting the same test 5 times for 5 users, you store users in an array and loop through them. This is how real companies test multiple input combinations automatically — it's called <strong>parametrized testing</strong>.`,
+    task: `Create an array called <code>bugSeverities</code> containing: <code>'Critical'</code>, <code>'High'</code>, <code>'Medium'</code>, <code>'Low'</code>
+
+Then:
+1. Print the total count using <code>.length</code>
+2. Print only the first severity (index 0)
+3. Use a <code>forEach</code> loop to print each severity like: <code>"Severity level: Critical"</code>`,
+    starterCode: `// Create your array and loop through it
+// Hint: arrayName.forEach(function(item) { console.log(item); });
+
+`,
+    solution: `const bugSeverities = ['Critical', 'High', 'Medium', 'Low'];\nconsole.log(bugSeverities.length);\nconsole.log(bugSeverities[0]);\nbugSeverities.forEach(function(severity) {\n  console.log('Severity level: ' + severity);\n});`,
+    checkFn: (code, output) => {
+      return output.includes('4') && output.includes('Critical') && output.includes('Severity level:');
+    }
+  },
+  {
+    id: 5,
+    title: "Objects — Structured Test Data",
+    badge: "badge-arrays",
+    badgeLabel: "OBJECTS",
+    xp: 30,
+    intro: `<strong>Objects</strong> group related data together. In QA testing, you use objects to store complete test case data, user credentials, and bug report details all in one place — instead of having many separate variables.`,
+    example: `<span class="c-cmt">// Object storing a complete test user</span>
+<span class="c-kw">const</span> <span class="c-var">testUser</span> <span class="c-op">=</span> {
+  username: <span class="c-str">'standard_user'</span>,
+  password: <span class="c-str">'secret_sauce'</span>,
+  role: <span class="c-str">'customer'</span>,
+  isLocked: <span class="c-bool">false</span>
+};
+
+<span class="c-cmt">// Access object properties with dot notation</span>
+console.<span class="c-fn">log</span>(testUser.<span class="c-prop">username</span>);  <span class="c-cmt">// standard_user</span>
+console.<span class="c-fn">log</span>(testUser.<span class="c-prop">isLocked</span>); <span class="c-cmt">// false</span>
+
+<span class="c-cmt">// Object for a bug report</span>
+<span class="c-kw">const</span> <span class="c-var">bugReport</span> <span class="c-op">=</span> {
+  id: <span class="c-str">'BUG-101'</span>,
+  title: <span class="c-str">'Cart count not updating'</span>,
+  severity: <span class="c-str">'High'</span>,
+  status: <span class="c-str">'Open'</span>,
+  steps: <span class="c-str">'1. Login  2. Click Add to Cart'</span>
+};
+
+console.<span class="c-fn">log</span>(bugReport.<span class="c-prop">id</span> <span class="c-op">+</span> <span class="c-str">': '</span> <span class="c-op">+</span> bugReport.<span class="c-prop">title</span>);
+console.<span class="c-fn">log</span>(<span class="c-str">'Severity: '</span> <span class="c-op">+</span> bugReport.<span class="c-prop">severity</span>);`,
+    qaConnection: `🧪 In Playwright tests you use objects everywhere. Test configuration, page objects, and API response data are all JavaScript objects. When you do API testing and get a response back, it's a JSON object — understanding objects lets you check if the API returned the right data.`,
+    task: `Create an object called <code>myBugReport</code> with these properties:
+- <code>title</code>: any bug title you want
+- <code>severity</code>: <code>'High'</code>
+- <code>status</code>: <code>'Open'</code>
+- <code>reportedBy</code>: your name
+
+Then print each property like: <code>"Title: [title]"</code>, <code>"Severity: High"</code> etc.`,
+    starterCode: `// Create your bug report object
+// Hint: const myObject = { key: 'value', key2: 'value2' };
+
+`,
+    solution: `const myBugReport = {\n  title: 'Login button not working',\n  severity: 'High',\n  status: 'Open',\n  reportedBy: 'QA Tester'\n};\nconsole.log('Title: ' + myBugReport.title);\nconsole.log('Severity: ' + myBugReport.severity);\nconsole.log('Status: ' + myBugReport.status);\nconsole.log('Reported By: ' + myBugReport.reportedBy);`,
+    checkFn: (code, output) => {
+      return output.includes('Title:') && output.includes('Severity:') && output.includes('High');
+    }
+  },
+  {
+    id: 6,
+    title: "Async/Await — Waiting for Pages",
+    badge: "badge-async",
+    badgeLabel: "ASYNC/AWAIT",
+    xp: 40,
+    intro: `<strong>Async/Await</strong> is the most important JavaScript concept for Playwright. Every Playwright action takes time — clicking, typing, loading pages. <code>await</code> tells JavaScript to <em>wait</em> for that action to finish before moving to the next step. Without it, your test would try to click elements that haven't appeared yet!`,
+    example: `<span class="c-cmt">// async function — this function contains waiting steps</span>
+<span class="c-kw">async function</span> <span class="c-fn">runLoginTest</span>() {
+  
+  console.<span class="c-fn">log</span>(<span class="c-str">'Step 1: Opening website...'</span>);
+  <span class="c-cmt">// await = wait for this to finish before continuing</span>
+  <span class="c-kw">await</span> <span class="c-fn">waitFor</span>(<span class="c-num">500</span>); <span class="c-cmt">// simulating page load</span>
+  
+  console.<span class="c-fn">log</span>(<span class="c-str">'Step 2: Typing username...'</span>);
+  <span class="c-kw">await</span> <span class="c-fn">waitFor</span>(<span class="c-num">300</span>); <span class="c-cmt">// simulating typing</span>
+  
+  console.<span class="c-fn">log</span>(<span class="c-str">'Step 3: Clicking login...'</span>);
+  <span class="c-kw">await</span> <span class="c-fn">waitFor</span>(<span class="c-num">200</span>);
+  
+  console.<span class="c-fn">log</span>(<span class="c-str">'Step 4: Checking URL...'</span>);
+  <span class="c-kw">return</span> <span class="c-str">'✅ Test completed in order!'</span>;
+}
+
+<span class="c-cmt">// Helper: simulates waiting</span>
+<span class="c-kw">function</span> <span class="c-fn">waitFor</span>(ms) {
+  <span class="c-kw">return new</span> Promise(resolve => setTimeout(resolve, ms));
+}
+
+<span class="c-cmt">// Run the async function</span>
+<span class="c-fn">runLoginTest</span>().<span class="c-fn">then</span>(result => console.<span class="c-fn">log</span>(result));`,
+    qaConnection: `🧪 EVERY line in Playwright uses <code>await</code>. Without it, tests run so fast they try to click buttons before the page loads — causing random failures. When you see a "flaky test" (sometimes passes, sometimes fails), often the fix is adding <code>await</code> or a wait condition. This is one of the most common things QA automation engineers debug!`,
+    task: `Write an <code>async</code> function called <code>testCheckout</code> that simulates these steps IN ORDER using <code>await waitFor(100)</code> between each step:
+1. Print <code>"Opening cart page..."</code>
+2. Print <code>"Checking items in cart..."</code>
+3. Print <code>"Filling shipping details..."</code>
+4. Print <code>"Clicking Place Order..."</code>
+5. Print <code>"✅ Order placed successfully!"</code>
+
+Then call the function.`,
+    starterCode: `// Helper function (already provided)
+function waitFor(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Write your async testCheckout function below
+// Hint: async function testCheckout() { await waitFor(100); ... }
+
+`,
+    solution: `function waitFor(ms) {\n  return new Promise(resolve => setTimeout(resolve, ms));\n}\nasync function testCheckout() {\n  console.log('Opening cart page...');\n  await waitFor(100);\n  console.log('Checking items in cart...');\n  await waitFor(100);\n  console.log('Filling shipping details...');\n  await waitFor(100);\n  console.log('Clicking Place Order...');\n  await waitFor(100);\n  console.log('✅ Order placed successfully!');\n}\ntestCheckout();`,
+    checkFn: (code, output) => {
+      return output.includes('Opening cart') && output.includes('Order placed');
+    }
+  },
+  {
+    id: 7,
+    title: "DOM — Finding Bugs in Browser Console",
+    badge: "badge-dom",
+    badgeLabel: "DOM / CONSOLE",
+    xp: 35,
+    intro: `The <strong>DOM</strong> (Document Object Model) is how JavaScript sees and interacts with a web page. As a QA tester, you use DOM commands in the <strong>browser console</strong> (F12 → Console tab) to investigate bugs — checking if elements exist, reading their values, or verifying what's broken.`,
+    example: `<span class="c-cmt">// These commands you TYPE in browser DevTools Console</span>
+<span class="c-cmt">// to investigate bugs on any website</span>
+
+<span class="c-cmt">// Find element by ID (like Playwright's page.locator('#id'))</span>
+document.<span class="c-fn">getElementById</span>(<span class="c-str">'login-button'</span>)
+
+<span class="c-cmt">// Find element by CSS selector</span>
+document.<span class="c-fn">querySelector</span>(<span class="c-str">'.error-message'</span>)
+
+<span class="c-cmt">// Read the text inside an element</span>
+document.<span class="c-fn">querySelector</span>(<span class="c-str">'.shopping_cart_badge'</span>).<span class="c-prop">innerText</span>
+
+<span class="c-cmt">// Check if a button is disabled</span>
+document.<span class="c-fn">querySelector</span>(<span class="c-str">'#checkout'</span>).<span class="c-prop">disabled</span>
+
+<span class="c-cmt">// Read what's in an input field</span>
+document.<span class="c-fn">querySelector</span>(<span class="c-str">'#user-name'</span>).<span class="c-prop">value</span>
+
+<span class="c-cmt">// Check element is visible</span>
+document.<span class="c-fn">querySelector</span>(<span class="c-str">'.error'</span>).<span class="c-prop">style</span>.<span class="c-prop">display</span>
+
+<span class="c-cmt">// This is how you investigate WHY a bug exists!</span>`,
+    qaConnection: `🧪 When you find a bug (like "error message not showing"), open browser console and type <code>document.querySelector('.error-message').style.display</code>. If it returns <code>"none"</code>, you just proved the bug — the element exists but is hidden! This is gold for your bug report: you now have technical evidence of WHY it's broken.`,
+    task: `Simulate what you'd type in the browser console to investigate these 3 bugs. Write the JavaScript commands (use console.log to show results):
+
+1. Check the text content of an element with class <code>.cart-count</code> (simulate it returning <code>"99"</code>)
+2. Check if a button with id <code>#submit-btn</code> is disabled (simulate it returning <code>true</code>)
+3. Check what a password field with id <code>#password</code> currently has as its type (simulate returning <code>"text"</code> — that's the bug!)`,
+    starterCode: `// Simulate DOM investigation (we use objects to fake the DOM here)
+const elements = {
+  '.cart-count': { innerText: '99' },
+  '#submit-btn': { disabled: true },
+  '#password': { type: 'text' }
+};
+
+// Write console.log statements showing what each element returns
+// Example: console.log('Cart count:', elements['.cart-count'].innerText);
+
+`,
+    solution: `const elements = {\n  '.cart-count': { innerText: '99' },\n  '#submit-btn': { disabled: true },\n  '#password': { type: 'text' }\n};\nconsole.log('Cart count:', elements['.cart-count'].innerText);\nconsole.log('Submit button disabled:', elements['#submit-btn'].disabled);\nconsole.log('Password field type:', elements['#password'].type);`,
+    checkFn: (code, output) => {
+      return output.includes('99') && output.includes('true') && output.includes('text');
+    }
+  },
+  {
+    id: 8,
+    title: "Real Playwright Test — Put It All Together",
+    badge: "badge-playwright",
+    badgeLabel: "PLAYWRIGHT",
+    xp: 50,
+    intro: `Now you know all the pieces. Let's see how they <strong>ALL come together</strong> in a real Playwright test. Every concept you learned — variables, functions, if/else, arrays, objects, async/await — is used here. This is exactly what you write in a real QA job.`,
+    example: `<span class="c-cmt">// REAL Playwright test structure (simplified for learning)</span>
+<span class="c-cmt">// Every concept you learned is used here!</span>
+
+<span class="c-cmt">// 1. OBJECTS — store test data</span>
+<span class="c-kw">const</span> <span class="c-var">testData</span> <span class="c-op">=</span> {
+  url: <span class="c-str">'https://www.saucedemo.com'</span>,
+  username: <span class="c-str">'standard_user'</span>,
+  password: <span class="c-str">'secret_sauce'</span>
+};
+
+<span class="c-cmt">// 2. FUNCTION — reusable login action</span>
+<span class="c-kw">async function</span> <span class="c-fn">loginUser</span>(page, username, password) {
+  <span class="c-kw">await</span> page.<span class="c-fn">fill</span>(<span class="c-str">'#user-name'</span>, username);   <span class="c-cmt">// async/await</span>
+  <span class="c-kw">await</span> page.<span class="c-fn">fill</span>(<span class="c-str">'#password'</span>, password);
+  <span class="c-kw">await</span> page.<span class="c-fn">click</span>(<span class="c-str">'#login-button'</span>);
+}
+
+<span class="c-cmt">// 3. ARRAY — multiple test cases to run</span>
+<span class="c-kw">const</span> <span class="c-var">testCases</span> <span class="c-op">=</span> [
+  { user: <span class="c-str">'standard_user'</span>, shouldPass: <span class="c-bool">true</span> },
+  { user: <span class="c-str">'locked_out_user'</span>, shouldPass: <span class="c-bool">false</span> },
+  { user: <span class="c-str">'wrong_user'</span>, shouldPass: <span class="c-bool">false</span> }
+];
+
+<span class="c-cmt">// 4. LOOP + IF/ELSE — run all test cases</span>
+testCases.<span class="c-fn">forEach</span>(tc => {
+  <span class="c-kw">if</span> (tc.shouldPass) {
+    console.<span class="c-fn">log</span>(<span class="c-str">'✅ PASS expected for: '</span> <span class="c-op">+</span> tc.user);
+  } <span class="c-kw">else</span> {
+    console.<span class="c-fn">log</span>(<span class="c-str">'❌ Should fail for: '</span> <span class="c-op">+</span> tc.user);
+  }
+});`,
+    qaConnection: `🧪 This is the exact structure used in real companies. The <code>testData</code> object keeps credentials out of the test code. The <code>loginUser</code> function is reused across 20+ test files. The <code>testCases</code> array lets one test function cover all user types. This is what separates a junior QA from a mid-level QA automation engineer.`,
+    task: `Write a complete mini test suite (no real browser needed — simulate with console.log):
+
+1. Create a <code>testConfig</code> object with <code>site</code>, <code>validUser</code>, <code>invalidUser</code>
+2. Write an <code>async</code> function <code>runTest</code> that takes a <code>testCase</code> object with <code>name</code>, <code>user</code>, <code>expectedResult</code>
+3. Inside, print: <code>"Running: [name]"</code>, and if expectedResult is <code>'pass'</code> print <code>"✅ PASS"</code>, else <code>"❌ FAIL"</code>
+4. Create an array of 2 test cases and loop through them calling <code>runTest</code> on each`,
+    starterCode: `// Build your mini test suite here
+// Combine: object + async function + array + forEach + if/else
+
+`,
+    solution: `const testConfig = {\n  site: 'https://saucedemo.com',\n  validUser: 'standard_user',\n  invalidUser: 'wrong_user'\n};\nasync function runTest(testCase) {\n  console.log('Running: ' + testCase.name);\n  if (testCase.expectedResult === 'pass') {\n    console.log('✅ PASS');\n  } else {\n    console.log('❌ FAIL');\n  }\n}\nconst testCases = [\n  { name: 'Valid Login Test', user: testConfig.validUser, expectedResult: 'pass' },\n  { name: 'Invalid Login Test', user: testConfig.invalidUser, expectedResult: 'fail' }\n];\ntestCases.forEach(tc => runTest(tc));`,
+    checkFn: (code, output) => {
+      return output.includes('Running:') && output.includes('✅ PASS') && output.includes('❌ FAIL');
+    }
+  }
+];
+
+// ── STATE ──
+let currentLesson = 0;
+let completedLessons = new Set(JSON.parse(localStorage.getItem('jsqa_done') || '[]'));
+let totalXP = parseInt(localStorage.getItem('jsqa_xp') || '0');
+
+function saveState() {
+  try {
+    localStorage.setItem('jsqa_done', JSON.stringify([...completedLessons]));
+    localStorage.setItem('jsqa_xp', totalXP.toString());
+  } catch(e) {}
+}
+
+// ── RENDER PROGRESS ──
+function renderProgress() {
+  const strip = document.getElementById('progressStrip');
+  strip.innerHTML = '';
+  lessons.forEach((l, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'prog-dot' + (completedLessons.has(l.id) ? ' done' : (i === currentLesson ? ' active' : ''));
+    dot.title = `Lesson ${l.id}: ${l.title}`;
+    dot.onclick = () => goToLesson(i);
+    strip.appendChild(dot);
+  });
+  document.getElementById('xpDisplay').textContent = totalXP;
+}
+
+// ── RENDER SIDEBAR ──
+function renderSidebar() {
+  const nav = document.getElementById('lessonNav');
+  nav.innerHTML = '';
+  lessons.forEach((l, i) => {
+    const item = document.createElement('div');
+    item.className = 'lesson-nav-item' +
+      (i === currentLesson ? ' active' : '') +
+      (completedLessons.has(l.id) ? ' completed' : '');
+    item.innerHTML = `<span class="nav-num">L${l.id}</span><span style="flex:1">${l.title}</span><span class="nav-check">${completedLessons.has(l.id) ? '✅' : ''}</span>`;
+    item.onclick = () => goToLesson(i);
+    nav.appendChild(item);
+  });
+}
+
+// ── RENDER LESSON ──
+function renderLesson() {
+  const l = lessons[currentLesson];
+  document.getElementById('lessonBadge').className = 'lesson-badge ' + l.badge;
+  document.getElementById('lessonBadge').textContent = l.badgeLabel;
+  document.getElementById('lessonTitleBar').textContent = l.title;
+  document.getElementById('lessonXpChip').textContent = `+${l.xp} XP`;
+
+  document.getElementById('lessonContent').innerHTML = `
+    <div class="lesson-intro">${l.intro}</div>
+
+    <div class="code-explain">
+      <div class="explain-title">// Example Code</div>
+      <div class="code-display">${l.example}</div>
+    </div>
+
+    <div class="qa-connection">
+      <div class="qa-connection-title">🧪 How this connects to QA Testing</div>
+      ${l.qaConnection}
+    </div>
+
+    <div class="task-box">
+      <div class="task-title">✏️ Your Practice Task</div>
+      <div class="task-body">${l.task}</div>
+    </div>
+
+    <div class="editor-section">
+      <div class="editor-label">
+        <span>// Write your code below</span>
+        <span>Lesson ${l.id} / ${lessons.length}</span>
+      </div>
+      <textarea class="code-editor" id="codeEditor" spellcheck="false">${l.starterCode}</textarea>
+    </div>
+
+    <div class="run-row">
+      <button class="run-btn" onclick="runCode()">▶ Run Code</button>
+      <button class="hint-btn" onclick="showHint()">💡 Show Hint</button>
+      <button class="reset-btn" onclick="resetCode()">↺ Reset</button>
+    </div>
+
+    <div class="output-console">
+      <div class="console-header">
+        <div class="console-dot" style="background:#ff5f57"></div>
+        <div class="console-dot" style="background:#febc2e"></div>
+        <div class="console-dot" style="background:#28c840"></div>
+        <span style="margin-left:8px">console output</span>
+      </div>
+      <div class="console-body info" id="consoleOutput">// Click "Run Code" to see output here...</div>
+    </div>
+
+    <div class="result-feedback" id="resultFeedback"></div>
+
+    <div class="ai-feedback-section" id="aiFeedbackSection">
+      <div class="ai-loading" id="aiLoading" style="display:none">
+        <div class="spinner"></div>
+        <span>AI is reviewing your code...</span>
+      </div>
+      <div class="ai-feedback-box" id="aiFeedbackBox"></div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="nav-prev" onclick="goToLesson(${currentLesson - 1})" ${currentLesson === 0 ? 'disabled' : ''}>← Previous</button>
+      <button class="nav-next" id="nextBtn" onclick="goToLesson(${currentLesson + 1})" ${currentLesson === lessons.length - 1 ? 'disabled' : ''}>Next Lesson →</button>
+    </div>
+  `;
+
+  renderProgress();
+  renderSidebar();
+}
+
+// ── RUN CODE ──
+function runCode() {
+  const code = document.getElementById('codeEditor').value;
+  const output = document.getElementById('consoleOutput');
+  const feedback = document.getElementById('resultFeedback');
+  feedback.className = 'result-feedback';
+  feedback.textContent = '';
+
+  let logs = [];
+  const origLog = console.log;
+  console.log = (...args) => {
+    logs.push(args.map(a => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '));
+    origLog(...args);
+  };
+
+  try {
+    eval(code);
+    // small delay for async
+    setTimeout(() => {
+      console.log = origLog;
+      const outText = logs.join('\n') || '(no output)';
+      output.textContent = outText;
+      output.className = 'console-body';
+
+      const l = lessons[currentLesson];
+      const passed = l.checkFn(code, outText);
+
+      if (passed) {
+        feedback.className = 'result-feedback pass';
+        feedback.innerHTML = `✅ Great job! Your code works correctly. <strong>+${l.xp} XP earned!</strong> Click "Next Lesson" to continue, or click below for AI feedback on your code quality.`;
+        if (!completedLessons.has(l.id)) {
+          completedLessons.add(l.id);
+          totalXP += l.xp;
+          saveState();
+          showNotif(`🎉 Lesson ${l.id} complete! +${l.xp} XP`);
+          renderProgress();
+          renderSidebar();
+        }
+        getAIFeedback(code, outText, true);
+      } else {
+        feedback.className = 'result-feedback fail';
+        feedback.innerHTML = `❌ Not quite right yet. Check your output — does it match what the task asks for? Try the 💡 Hint button if stuck.`;
+        getAIFeedback(code, outText, false);
+      }
+    }, 600);
+  } catch(err) {
+    console.log = origLog;
+    output.textContent = '❌ Error: ' + err.message;
+    output.className = 'console-body fail';
+    feedback.className = 'result-feedback fail';
+    feedback.innerHTML = `🔴 JavaScript error: <strong>${err.message}</strong><br>Check your syntax — missing bracket, quote, or semicolon?`;
+  }
+}
+
+async function getAIFeedback(code, output, passed) {
+  const section = document.getElementById('aiFeedbackSection');
+  const loading = document.getElementById('aiLoading');
+  const box = document.getElementById('aiFeedbackBox');
+  section.classList.add('visible');
+  loading.style.display = 'flex';
+  box.classList.remove('visible');
+
+  const l = lessons[currentLesson];
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a friendly QA automation trainer reviewing JavaScript code written by a beginner QA tester. 
+Keep feedback under 120 words. Be encouraging. Focus on QA context.
+Format: 
+CODE QUALITY: (1-2 sentences on code style)
+QA RELEVANCE: (1 sentence connecting this to real QA work)
+${passed ? 'NEXT STEP: (1 tip to level up further)' : 'FIX THIS: (specific hint to fix the issue)'}`,
+        messages: [{
+          role: 'user',
+          content: `Lesson: ${l.title}\nTask: ${l.task}\nStudent code:\n${code}\nOutput: ${output}\nPassed: ${passed}`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b => b.text || '').join('') || '';
+    loading.style.display = 'none';
+    box.textContent = text;
+    box.classList.add('visible');
+  } catch(e) {
+    loading.style.display = 'none';
+  }
+}
+
+function showHint() {
+  const l = lessons[currentLesson];
+  const editor = document.getElementById('codeEditor');
+  // Show 2 lines of solution as hint
+  const hintLines = l.solution.split('\n').slice(0, 3).join('\n');
+  showNotif('💡 Hint shown in console!');
+  const output = document.getElementById('consoleOutput');
+  output.textContent = '💡 HINT — First 3 lines of solution:\n' + hintLines + '\n\n(Try to write the rest yourself!)';
+  output.className = 'console-body warn';
+}
+
+function resetCode() {
+  document.getElementById('codeEditor').value = lessons[currentLesson].starterCode;
+  document.getElementById('consoleOutput').textContent = '// Code reset. Try again!';
+  document.getElementById('consoleOutput').className = 'console-body info';
+  document.getElementById('resultFeedback').className = 'result-feedback';
+  document.getElementById('aiFeedbackSection').classList.remove('visible');
+}
+
+function goToLesson(idx) {
+  if (idx < 0 || idx >= lessons.length) return;
+  currentLesson = idx;
+  renderLesson();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// Init
+renderLesson();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+Test case
+
+Test case id: TC_LOGOUT_001
+Title: Validation logout functionality
+
+Precoditions:
+user should have login access
+
+test data:
+Username: Admin
+Password: admin123
+
+steps:
+1.Navigate to the page
+2.Enter username
+3.Enter password
+4.Click login
+5.Verify the page
+6.Click username
+7.Click logout
+
+Expected:
+User should logout sucessfully

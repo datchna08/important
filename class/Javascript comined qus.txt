@@ -1,0 +1,21 @@
+1.Difference between JSON and JavaScript Object.
+2.Remove duplicates from array
+3.Find factorial using recursion
+4.What is async function?
+5.What is a Promise?Difference between promise and async/await.
+6.write the code for Promise function 
+7.Sort array without sort()	
+8.What are then(), catch(), finally()?
+9.What is prototype inheritance?
+10.what is the use of Super and this keyword
+11.What is encapsulation?Why encapsulation is important?
+12.Count vowels in string
+13.Difference between static method and normal method.
+14.What is class and object?What is constructor?
+15.What are string methods?Difference between parseInt() and Number()
+16.Reverse a string
+17.Difference between array and object.
+18.Difference between for, while, do-while.
+19.What are break and continue?
+20.Difference between == and ===.
+21.Difference between var, let, and const.
