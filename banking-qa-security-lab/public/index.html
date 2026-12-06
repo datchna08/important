@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banking QA Security Lab</title>
+<style>
+:root{font-family:Inter,Arial,sans-serif;color:#17243a;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#102c52;color:white;padding:18px 5vw;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:750;font-size:19px}.tag{font-size:12px;border:1px solid #7892b2;border-radius:20px;padding:6px 10px}main{max-width:1100px;margin:26px auto;padding:0 18px}.notice{background:#fff8df;border:1px solid #f0d98b;padding:12px 15px;border-radius:10px;font-size:13px;margin-bottom:18px}.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}.panel,.card{background:white;border:1px solid #e0e7f0;border-radius:13px;padding:20px;box-shadow:0 3px 12px #18385b0b}h1{font-size:25px;margin:0 0 8px}h2{font-size:17px;margin:0 0 15px}.muted{color:#65748a;font-size:13px}label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}button{border:0;border-radius:8px;background:#1456a0;color:white;padding:11px 15px;font-weight:650;cursor:pointer;margin-top:12px}button.secondary{background:#eaf1fa;color:#174477}button:disabled{opacity:.5}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.field{background:#f6f8fc;padding:12px;border-radius:8px;min-width:0}.field small{display:block;color:#68778b;margin-bottom:5px}.field strong{font-size:14px;overflow-wrap:anywhere}.hidden{display:none!important}.error{color:#b42318;font-size:13px;margin-top:9px}.success{color:#17643b;font-size:13px;margin-top:9px}.pill{display:inline-block;background:#e7f7ed;color:#17643b;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700}.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.tabs button{margin:0}.tabs button.active{background:#102c52}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf1}.table th{color:#65748a}.small{font-size:12px}footer{text-align:center;color:#7a8798;font-size:12px;padding:30px}@media(max-width:760px){.grid{grid-template-columns:1fr}.fieldgrid{grid-template-columns:1fr}.top{gap:12px;align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header class="top"><div class="brand">◈ Banking QA Security Lab</div><div class="tag">LOCAL FICTIONAL TRAINING ENVIRONMENT</div></header>
+<main>
+<div class="notice"><b>Training only.</b> This application runs on your computer and uses fictional customer/card data. Never enter real passwords, card numbers, account numbers or personal information. The unsafe API route is intentionally vulnerable for local QA practice only.</div>
+<section id="loginView" class="panel" style="max-width:480px;margin:35px auto">
+<h1>Secure Banking Portal</h1><p class="muted">Sign in with one of the demo accounts below.</p>
+<label for="username">Username</label><input id="username" autocomplete="username" placeholder="e.g. alex">
+<label for="password">Password</label><div class="row"><input id="password" type="password" autocomplete="current-password" style="flex:1"><button id="togglePassword" class="secondary" type="button">Show</button></div>
+<button id="loginBtn">Sign in</button><div id="loginMessage" aria-live="polite"></div>
+<div class="notice" style="margin-top:18px;margin-bottom:0"><b>Demo accounts</b><br>Customer: <code>alex</code> / <code>DemoPass123!</code><br>Customer: <code>jordan</code> / <code>DemoPass123!</code><br>Admin: <code>qaadmin</code> / <code>AdminPass123!</code></div>
+</section>
+<section id="appView" class="hidden">
+<h1>Customer banking workspace</h1><p class="muted">Review profile details, cards, transactions and security controls.</p>
+<div class="tabs"><button class="active" data-tab="profile">Profile & Cards</button><button class="secondary" data-tab="transactions">Transactions</button><button class="secondary" data-tab="security">Security Lab</button><button class="secondary" data-tab="admin">Admin Audit</button></div>
+<div id="profileTab" class="panel">
+<div class="row" style="justify-content:space-between"><h2>Customer profile</h2><span class="pill" id="status">ACTIVE</span></div>
+<div class="fieldgrid" id="profileFields"></div>
+<h2>Card details</h2><p class="muted">The default UI displays masked card/account values. The token is a fictional demo token.</p>
+<div class="fieldgrid" id="cardFields"></div>
+<div class="row"><button id="refreshProfile" class="secondary">Refresh profile</button><button id="logoutBtn" class="secondary">Sign out</button></div>
+</div>
+<div id="transactionsTab" class="panel hidden"><h2>Recent transactions</h2><table class="table"><thead><tr><th>ID</th><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead><tbody id="txRows"></tbody></table><h2 style="margin-top:22px">Demo transfer</h2><p class="muted">Validation exercise only. Maximum transfer is $500 per request.</p><label for="amount">Amount</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="25.00" style="max-width:240px"><button id="transferBtn">Submit transfer</button><div id="transferMessage" aria-live="polite"></div></div>
+<div id="securityTab" class="panel hidden"><h2>Security testing controls</h2>
+<div class="field"><b>Secure profile API</b><p class="small">GET /api/customer – requires login and returns masked card/account values.</p><button id="secureApiBtn" class="secondary">Inspect secure API response</button></div>
+<div class="field" style="margin-top:12px"><b>Intentional data-exposure exercise</b><p class="small">GET /api/training/unsafe/customer – intentionally returns extra sensitive demo fields. Use only to practise identifying excessive data exposure.</p><button id="unsafeApiBtn">Inspect intentionally unsafe response</button></div>
+<div class="field" style="margin-top:12px"><b>Storage encryption evidence</b><p class="small">Customer records are stored in data/customers.enc.json using AES-256-GCM in this local training app. Inspect the file after starting the app; it should not contain readable customer records.</p></div>
+<div class="field" style="margin-top:12px"><b>Password storage evidence</b><p class="small">Demo passwords are verified using Node.js scrypt hashes held by the local server. The original password is not stored in the customer data file.</p></div>
+<pre id="apiOutput" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#101b2d;color:#e5edf8;padding:14px;border-radius:8px;margin-top:14px">API response will appear here.</pre>
+</div>
+<div id="adminTab" class="panel hidden"><h2>Admin audit events</h2><p class="muted">Only the admin demo account should be authorized to view this endpoint.</p><button id="auditBtn" class="secondary">Load audit events</button><pre id="auditOutput" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#101b2d;color:#e5edf8;padding:14px;border-radius:8px">Audit events will appear here.</pre></div>
+</section>
+</main><footer>Banking QA Security Lab · Local-only fictional practice application · v1.0</footer>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,options={}){const r=await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});let body={};try{body=await r.json()}catch{}return {status:r.status,body,headers:r.headers};}
+$("togglePassword").onclick=()=>{const p=$("password");p.type=p.type==="password"?"text":"password";$("togglePassword").textContent=p.type==="password"?"Show":"Hide";};
+$("loginBtn").onclick=async()=>{const r=await api("/api/login",{method:"POST",body:JSON.stringify({username:$("username").value,password:$("password").value})});$("loginMessage").className=r.status===200?"success":"error";$("loginMessage").textContent=r.body.message||r.body.error;if(r.status===200){$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");loadProfile();}};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+async function loadProfile(){const r=await api("/api/customer");if(r.status!==200){$("loginView").classList.remove("hidden");$("appView").classList.add("hidden");return;}const c=r.body.customer||r.body.customers?.[0];$("status").textContent=c.status;$("profileFields").innerHTML=[["Customer ID",c.id],["Customer name",c.name],["Email",c.email],["Account number",c.accountNumber],["Available balance","$"+Number(c.balance).toFixed(2)]].map(x=>`<div class="field"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join("");$("cardFields").innerHTML=[["Card number",c.cardNumber],["Card token",c.cardToken],["Phone",c.phone],["Address",c.address]].map(x=>`<div class="field"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join("");loadTransactions();}
+async function loadTransactions(){const r=await api("/api/transactions");$("txRows").innerHTML=(r.body.transactions||[]).map(t=>`<tr><td>${t.id}</td><td>${t.date}</td><td>${t.description}</td><td>${t.amount<0?"-":"+"}$${Math.abs(t.amount).toFixed(2)}</td><td>${t.status}</td></tr>`).join("");}
+$("refreshProfile").onclick=loadProfile;
+$("logoutBtn").onclick=async()=>{await api("/api/logout",{method:"POST"});$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("password").value="";};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>{x.classList.remove("active");x.classList.add("secondary")});b.classList.add("active");b.classList.remove("secondary");["profile","transactions","security","admin"].forEach(t=>$ (t+"Tab").classList.toggle("hidden",t!==b.dataset.tab));});
+$("transferBtn").onclick=async()=>{const r=await api("/api/transfer",{method:"POST",body:JSON.stringify({amount:$("amount").value})});$("transferMessage").className=r.status===200?"success":"error";$("transferMessage").textContent=r.body.message||r.body.error;if(r.status===200)loadProfile();};
+$("secureApiBtn").onclick=async()=>{const r=await api("/api/customer");$("apiOutput").textContent=JSON.stringify({status:r.status,body:r.body},null,2);};
+$("unsafeApiBtn").onclick=async()=>{const r=await api("/api/training/unsafe/customer");$("apiOutput").textContent=JSON.stringify({status:r.status,body:r.body},null,2);};
+$("auditBtn").onclick=async()=>{const r=await api("/api/admin/audit");$("auditOutput").textContent=JSON.stringify({status:r.status,body:r.body},null,2);};
+(async()=>{const r=await api("/api/me");if(r.status===200){$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");loadProfile();}})();
+</script></body></html>
